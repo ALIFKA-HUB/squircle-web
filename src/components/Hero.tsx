@@ -1,214 +1,364 @@
-import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from 'motion/react';
-import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
-import { GITHUB_REPO_URL } from '../lib/site';
-import { CopyCommandBar } from './CopyCommandBar';
-import { HeroMobileArc, HeroOrbitStage, type ActiveHeroBounce } from './HeroOrbitStage';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { Check, Copy, Pause, Play } from '@phosphor-icons/react';
+import { ICON_BY_SLUG, type SquircleIcon } from '../data/icons';
+import { INSTALL_COMMAND } from '../lib/site';
+import { copyTextSafely } from './CopyCommandBar';
+import { IconPicture } from './IconPicture';
+
+// Interleave all 20 real icons across Playful Mascot, Soft Optical, and Tech Geometric
+const TUNNEL_ORDER = [
+  '01-nori',
+  '09-lumen',
+  '15-pulse',
+  '04-bloop',
+  '12-prism',
+  '18-warp',
+  '03-zest',
+  '10-vela',
+  '19-trace',
+  '02-milo',
+  '13-drift',
+  '16-lockdiff',
+  '05-crumb',
+  '14-echo',
+  '17-nodegrid',
+  '07-kibo',
+  '11-chime',
+  '20-vaulta',
+  '06-pip',
+  '08-soot',
+] as const;
+
+const TUNNEL_ICONS: SquircleIcon[] = TUNNEL_ORDER.map((slug) => ICON_BY_SLUG[slug]).filter(Boolean);
+
+interface TunnelMetrics {
+  perspective: number;
+  radius: number;
+  zOffset: number;
+  cardSize: number;
+}
+
+function getTunnelMetrics(width: number): TunnelMetrics {
+  if (width < 520) {
+    return { perspective: 270, radius: 520, zOffset: 0, cardSize: 150 };
+  }
+  if (width < 960) {
+    const scale = width / 960;
+    return {
+      perspective: Math.round(270 * scale),
+      radius: Math.round(520 * scale),
+      zOffset: Math.round(-250 * scale),
+      cardSize: Math.round(152 * scale),
+    };
+  }
+  const clamped = Math.min(width, 1760);
+  const scale = clamped / 1440;
+  return {
+    perspective: Math.round(380 * scale),
+    radius: Math.round(720 * scale),
+    zOffset: Math.round(-340 * scale),
+    cardSize: Math.round(210 * scale),
+  };
+}
 
 export function Hero() {
-  const heroRef = useRef<HTMLElement>(null);
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const shouldReduceMotion = useReducedMotion() ?? false;
-  const [finePointer, setFinePointer] = useState(false);
-  const [activeBounce, setActiveBounce] = useState<ActiveHeroBounce | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const angleRef = useRef(0);
+  const velocityRef = useRef(0);
+  const draggingRef = useRef(false);
+  const lastXRef = useRef(0);
+  const hoverRef = useRef(false);
+  const focusRef = useRef(false);
+  const inViewRef = useRef(true);
+  const pausedRef = useRef(false);
+  const metricsRef = useRef<TunnelMetrics>(getTunnelMetrics(1440));
+  const timerRef = useRef<number | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-  const scrollDriftY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [isDragging, setIsDragging] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [metrics, setMetrics] = useState<TunnelMetrics>(() =>
+    getTunnelMetrics(typeof window !== 'undefined' ? window.innerWidth : 1440)
+  );
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    const mediaQuery = window.matchMedia('(pointer: fine)');
-    const syncPointerMode = () => {
-      setFinePointer(mediaQuery.matches);
-      if (!mediaQuery.matches) {
-        pointerX.set(0);
-        pointerY.set(0);
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  function renderRing() {
+    const count = TUNNEL_ICONS.length;
+    const step = (Math.PI * 2) / count;
+    const { radius, zOffset } = metricsRef.current;
+    const current = angleRef.current;
+
+    for (let i = 0; i < count; i++) {
+      const el = cardRefs.current[i];
+      if (!el) continue;
+      const a = (((i * step + current) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+      const visible = Math.abs(a) < 2.45;
+      if (!visible) {
+        el.style.visibility = 'hidden';
+        continue;
+      }
+      el.style.visibility = 'visible';
+      const x = Math.sin(a) * radius;
+      const z = zOffset - Math.cos(a) * radius;
+      const deg = -(a * 180) / Math.PI;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${deg.toFixed(2)}deg)`;
+    }
+  }
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => {
+      if (mq.matches) {
+        pausedRef.current = true;
+        setIsPaused(true);
       }
     };
-    syncPointerMode();
-    mediaQuery.addEventListener('change', syncPointerMode);
-    return () => mediaQuery.removeEventListener('change', syncPointerMode);
-  }, [pointerX, pointerY]);
+    syncMotion();
+    mq.addEventListener('change', syncMotion);
 
-  function handlePointerMove(event: PointerEvent<HTMLElement>) {
-    if (!finePointer || shouldReduceMotion || !heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-    pointerX.set(nx);
-    pointerY.set(ny);
+    const stage = stageRef.current;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width || window.innerWidth;
+      const next = getTunnelMetrics(w);
+      metricsRef.current = next;
+      setMetrics(next);
+      renderRing();
+    });
+    if (stage) ro.observe(stage);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inViewRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    if (stage) io.observe(stage);
+
+    let raf = 0;
+    let prev = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      if (!draggingRef.current) {
+        const shouldDrift =
+          !pausedRef.current &&
+          !hoverRef.current &&
+          !focusRef.current &&
+          inViewRef.current;
+        if (shouldDrift) {
+          angleRef.current += 0.12 * dt;
+        }
+        if (Math.abs(velocityRef.current) > 0.00005) {
+          angleRef.current += velocityRef.current;
+          velocityRef.current *= 0.92;
+        } else {
+          velocityRef.current = 0;
+        }
+      }
+      renderRing();
+      raf = requestAnimationFrame(tick);
+    };
+
+    renderRing();
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      mq.removeEventListener('change', syncMotion);
+    };
+  }, []);
+
+  function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0) return;
+    draggingRef.current = true;
+    lastXRef.current = e.clientX;
+    velocityRef.current = 0;
+    setIsDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
   }
 
-  function handlePointerLeave() {
-    pointerX.set(0);
-    pointerY.set(0);
+  function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (!draggingRef.current) return;
+    const dx = e.clientX - lastXRef.current;
+    lastXRef.current = e.clientX;
+    const delta = dx * 0.0019;
+    angleRef.current += delta;
+    velocityRef.current = delta;
+    renderRing();
   }
 
-  const bounceOrigin =
-    activeBounce?.side === 'left'
-      ? '22% 48%'
-      : activeBounce?.side === 'right'
-        ? '78% 48%'
-        : '50% 24%';
+  function endDrag() {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setIsDragging(false);
+  }
+
+  function handleStageKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const step = (Math.PI * 2) / TUNNEL_ICONS.length;
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      angleRef.current -= step;
+      renderRing();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      angleRef.current += step;
+      renderRing();
+    }
+  }
+
+  function togglePause() {
+    setIsPaused((prev) => {
+      const next = !prev;
+      pausedRef.current = next;
+      return next;
+    });
+  }
+
+  async function handleCopyInstall() {
+    const ok = await copyTextSafely(INSTALL_COMMAND);
+    setCopyStatus(ok ? 'copied' : 'error');
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopyStatus('idle'), 1800);
+  }
+
+  const copyLabel =
+    copyStatus === 'copied'
+      ? 'Copied'
+      : copyStatus === 'error'
+        ? 'Select text'
+        : 'Copy install';
 
   return (
-    <section
-      ref={heroRef}
-      aria-label="Introduction"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      className="hero-studio-light relative flex flex-col justify-center overflow-hidden bg-[#0B0B0D] pt-12 pb-16 sm:pt-16 sm:pb-20 lg:min-h-[560px] lg:pt-20 lg:pb-24 xl:min-h-[620px]"
-    >
-      {/* Hero-only artwork-synced ambient mesh aurora layer (palette from the 6 orbiting icons) */}
-      <motion.div
-        aria-hidden="true"
-        initial={shouldReduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
-        {/* Nori matcha (top-left) */}
-        <div className="hero-aurora-orb hero-aurora-a absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full sm:h-[520px] sm:w-[520px]" />
-        {/* Bloop + Lumen aqua-sky (bottom-left) */}
-        <div className="hero-aurora-orb hero-aurora-b absolute -bottom-32 -left-16 h-[400px] w-[440px] rounded-full sm:h-[480px] sm:w-[540px]" />
-        {/* Pulse cyan-teal (top-right) */}
-        <div className="hero-aurora-orb hero-aurora-c absolute -right-24 -top-20 h-[420px] w-[420px] rounded-full sm:h-[520px] sm:w-[520px]" />
-        {/* Prism + Warp rose-cobalt (bottom-right) */}
-        <div className="hero-aurora-orb hero-aurora-d absolute -bottom-32 -right-16 h-[400px] w-[440px] rounded-full sm:h-[480px] sm:w-[540px]" />
+    <section aria-label="Introduction" className="yohaku-hero">
+      <div className="container yohaku-hero__top">
+        <h1>Studio app icons from one skill.</h1>
+        <p className="lead yohaku-hero__lead">
+          Reads your repo, locks one direction, and builds 3×3 system boards.
+        </p>
 
-        {/* Discrete hover / click-flip color bounce illuminating the studio wall behind that side */}
-        <div
-          className="pointer-events-none absolute inset-0 transition-opacity duration-500 ease-out"
-          style={{
-            opacity: activeBounce ? 1 : 0,
-            background: activeBounce
-              ? `radial-gradient(ellipse 46% 58% at ${bounceOrigin}, color-mix(in srgb, ${activeBounce.color} 24%, transparent) 0%, color-mix(in srgb, ${activeBounce.color} 8%, transparent) 42%, transparent 72%)`
-              : undefined,
-          }}
-        />
+        <div className="yohaku-hero__bar">
+          <div className="cmd-strip yohaku-hero__cmd">
+            <code className="cmd-strip__code">
+              <span className="cmd-strip__prompt" aria-hidden="true">
+                $
+              </span>
+              {INSTALL_COMMAND}
+            </code>
+          </div>
 
-        {/* Subtle dark scrim protecting WCAG AA/AAA contrast in the center corridor */}
-        <div className="hero-center-scrim absolute inset-0" />
-      </motion.div>
+          <div className="yohaku-hero__actions">
+            <button
+              type="button"
+              onClick={handleCopyInstall}
+              className="btn btn--primary whitespace-nowrap"
+              aria-label={copyStatus === 'copied' ? 'Install command copied' : 'Copy install command'}
+            >
+              {copyStatus === 'copied' ? (
+                <Check size={16} weight="bold" aria-hidden="true" />
+              ) : (
+                <Copy size={16} weight="regular" aria-hidden="true" />
+              )}
+              <span>{copyLabel}</span>
+            </button>
 
-      {/* Architectural perspective studio floor with animated light-beam grid */}
-      <motion.div
-        aria-hidden="true"
-        initial={shouldReduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[62%] overflow-hidden"
-      >
-        <div className="relative mx-auto h-px w-full max-w-5xl overflow-hidden bg-gradient-to-r from-transparent via-[#F4F3EE]/[0.16] to-transparent">
-          <span className="hero-horizon-runner absolute inset-y-0 left-0 w-44" />
+            <a href="#icons" className="text-link">
+              Browse 20 icons
+            </a>
+          </div>
+
+          <span className="visually-hidden" aria-live="polite">
+            {copyStatus === 'copied'
+              ? 'Install command copied to clipboard.'
+              : copyStatus === 'error'
+                ? 'Clipboard unavailable. Select and copy the command manually.'
+                : ''}
+          </span>
         </div>
-        <div className="hero-grid-plane relative h-full w-full">
-          <div className="hero-grid-lines absolute inset-0" />
-          <span className="hero-grid-beam hero-grid-beam-signal" style={{ left: 'calc(50% - 208px)' }} />
-          <span className="hero-grid-beam hero-grid-beam-bone" style={{ left: '50%' }} />
-          <span className="hero-grid-beam hero-grid-beam-bone-alt" style={{ left: 'calc(50% + 208px)' }} />
-          <span className="hero-grid-scan" />
+      </div>
+
+      <div
+        ref={stageRef}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Interactive 3D tunnel of twenty Soft Tactile Studio app icons. Drag or press left and right arrow keys to rotate."
+        data-kind="product"
+        className={isDragging ? 'tunnel-stage tunnel-stage--dragging' : 'tunnel-stage'}
+        style={{ perspective: `${metrics.perspective}px` }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerEnter={() => {
+          hoverRef.current = true;
+        }}
+        onPointerLeave={() => {
+          hoverRef.current = false;
+          endDrag();
+        }}
+        onFocus={() => {
+          focusRef.current = true;
+        }}
+        onBlur={() => {
+          focusRef.current = false;
+        }}
+        onKeyDown={handleStageKeyDown}
+      >
+        <div className="tunnel-ring">
+          {TUNNEL_ICONS.map((icon, index) => (
+            <div
+              key={icon.slug}
+              ref={(el) => {
+                cardRefs.current[index] = el;
+              }}
+              className="tunnel-card"
+              style={{
+                width: metrics.cardSize,
+                height: metrics.cardSize,
+                marginLeft: -metrics.cardSize / 2,
+                marginTop: -metrics.cardSize / 2,
+              }}
+            >
+              <IconPicture
+                slug={icon.slug}
+                alt={`${icon.name}, ${icon.descriptor}`}
+                variant="ambient"
+                size={256}
+                sizesAttr="(max-width: 640px) 160px, 280px"
+                priority={index <= 7 || index >= 13}
+              />
+            </div>
+          ))}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0D] via-[#0B0B0D]/28 to-transparent" />
-      </motion.div>
+      </div>
 
-      {/* Desktop perimeter orbiting squircles (protected center corridor) */}
-      <HeroOrbitStage
-        pointerX={pointerX}
-        pointerY={pointerY}
-        scrollDriftY={scrollDriftY}
-        finePointer={finePointer}
-        onActiveBounceChange={setActiveBounce}
-      />
-
-      {/* Protected center corridor: max 4 text/action elements with crisp staggered opening choreography */}
-      <div className="relative z-10 mx-auto w-full max-w-[620px] px-4 text-center sm:px-6">
-        <HeroMobileArc onActiveBounceChange={setActiveBounce} />
-
-        <h1 className="text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.038em] sm:text-[clamp(2.75rem,4.8vw,4rem)]">
-          <motion.span
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={
-              shouldReduceMotion ? { duration: 0.01 } : { duration: 0.52, delay: 0.04, ease: [0.16, 1, 0.3, 1] }
-            }
-            className="block text-[#8E8E93]"
+      <div className="container tunnel-foot">
+        <span className="tunnel-foot__meta">Drag to explore</span>
+        <div className="tunnel-foot__right">
+          <span className="tunnel-foot__meta">20 icons</span>
+          <button
+            type="button"
+            onClick={togglePause}
+            className="dose-key dose-key--compact whitespace-nowrap"
+            aria-pressed={isPaused}
+            aria-label={isPaused ? 'Play tunnel drift' : 'Pause tunnel drift'}
           >
-            One agent skill.
-          </motion.span>
-          <motion.span
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={
-              shouldReduceMotion ? { duration: 0.01 } : { duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }
-            }
-            className="block text-[#F4F3EE]"
-          >
-            Studio app icons.
-          </motion.span>
-        </h1>
-
-        <motion.p
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion ? { duration: 0.01 } : { duration: 0.5, delay: 0.2, ease: [0.16, 1, 0.3, 1] }
-          }
-          className="mx-auto mt-5 max-w-[46ch] text-[15.5px] leading-[1.55] tracking-[-0.005em] text-[#8E8E93] sm:mt-6 sm:text-[17px]"
-        >
-          Read your repo, lock an original direction, and upgrade approved heroes into 3×3 system
-          boards.
-        </motion.p>
-
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0.01 }
-              : { type: 'spring', stiffness: 260, damping: 24, delay: 0.28 }
-          }
-          className="relative mx-auto mt-8 w-full max-w-[520px] overflow-hidden rounded-2xl text-left sm:mt-9"
-        >
-          <CopyCommandBar variant="glass" />
-          <div
-            aria-hidden="true"
-            className="glass-sheen-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3"
-          />
-        </motion.div>
-
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={
-            shouldReduceMotion ? { duration: 0.01 } : { duration: 0.45, delay: 0.36, ease: [0.16, 1, 0.3, 1] }
-          }
-          className="mt-5 flex flex-col items-center justify-center gap-3 sm:mt-6 sm:flex-row"
-        >
-          <a
-            href={GITHUB_REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-[#F4F3EE] px-5 text-[13.5px] font-medium tracking-[-0.01em] text-[#0B0B0D] transition-[background-color,transform] duration-150 hover:bg-white active:scale-[0.98] sm:w-auto"
-          >
-            <span>View on GitHub</span>
-            <ArrowUpRight size={15} weight="bold" aria-hidden="true" />
-          </a>
-
-          <a
-            href="#icons"
-            className="inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#16161A] px-5 text-[13.5px] font-medium tracking-[-0.01em] text-[#F4F3EE] transition-[background-color,border-color,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.98] sm:w-auto"
-          >
-            <span>Browse 20 icons</span>
-            <ArrowDown size={15} weight="regular" aria-hidden="true" />
-          </a>
-        </motion.div>
+            {isPaused ? (
+              <Play size={14} weight="bold" aria-hidden="true" />
+            ) : (
+              <Pause size={14} weight="bold" aria-hidden="true" />
+            )}
+            <span>{isPaused ? 'Play' : 'Pause'}</span>
+          </button>
+        </div>
       </div>
     </section>
   );

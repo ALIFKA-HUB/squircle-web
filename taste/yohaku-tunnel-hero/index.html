@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Yohaku Tunnel Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+  :root { --canvas: #e5e5e2; --canvas-ink: #64655c; }
+  :root {
+    --taste-ground: #eeefe5;
+    --taste-surface: #f7f7f2;
+    --taste-ink: #0f110e;
+    --taste-ink-soft: #515248;
+    --taste-ink-muted: #67685e;
+    --taste-line: #dadbd0;
+    --taste-accent: #ef3e02;
+    --taste-status: #16ad38;
+    --taste-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --taste-radius: 8px;
+    --taste-radius-card: 14px;
+    --taste-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · YOHAKU TUNNEL HERO
+Source:   https://horizonx.so/explore/yohaku-tunnel-hero (screen recording crop, 1416x796) · captured 2026-12-28 · source.png is the reference: not committed, remove it before sharing
+Feels:    quiet Japanese rice-paper negative space meeting a bold concave 3D cylindrical gallery tunnel
+Rules:    - Ground #eeefe5 covers 70% of the viewport; primary ink #0f110e paired with soft olive-stone #515248
+          - Display headline at 74/76px weight 500, tracking -0.038em, splitting dark lead ink and muted closing words
+          - Centered editorial block occupies upper 42% of the hero; full-bleed concave 3D tunnel spans lower 54% edge-to-edge
+          - Concave cylinder curves cards inward with center height 56px expanding to 450px at outer edges, drifting at ~0.6 cards/s
+          - Compact solid #0f110e primary button (36px height, 8px radius) beside an underlined 13px text action; vermilion #ef3e02 under 1%
+Swaps:    Source neo-grotesk → Inter (400/500/600, open-license closest match measured from letterforms)
+Avoid:    heavy drop shadows on the paper ground, gradients on UI controls, saturated accents past 1%, convex outward card fan
+-->
+
+<template id="source" data-name="Source · HorizonX Yohaku Tunnel Hero (1416×796)" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 12px/16px var(--taste-sans); }
+    figure { margin: 0; padding: 20px; }
+    img { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid var(--taste-line); }
+    figcaption { margin-top: 10px; display: flex; justify-content: space-between; color: var(--taste-ink-muted); }
+  </style>
+  <figure>
+    <img src="source.png" width="1416" height="796" alt="Reference capture of Yohaku Tunnel Hero">
+    <figcaption>
+      <span>horizonx.so/explore/yohaku-tunnel-hero</span>
+      <span>1416 × 796 px · captured from video</span>
+    </figcaption>
+  </figure>
+</template>
+
+<template id="palette" data-name="Palette · warm rice paper, obsidian ink and vermilion spark" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 116px; border-radius: 10px; overflow: hidden; outline: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 18px; margin-top: 20px; }
+    .keys i { display: block; width: 16px; height: 16px; border-radius: 4px; margin-bottom: 8px; outline: 1px solid rgba(15,17,14,.14); }
+    .hex { font-weight: 500; font-variant-numeric: tabular-nums; }
+    .role { color: var(--taste-ink-soft); font-size: 12px; margin-top: 2px; }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:68;background:#eeefe5"></div>
+      <div style="flex:15;background:#0f110e"></div>
+      <div style="flex:9;background:#515248"></div>
+      <div style="flex:5;background:#dadbd0"></div>
+      <div style="flex:2;background:#ef3e02"></div>
+      <div style="flex:1;background:#16ad38"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#eeefe5"></i><div class="hex">#eeefe5</div><div class="role">ground · studio paper, 70%</div></div>
+      <div><i style="background:#0f110e"></i><div class="hex">#0f110e</div><div class="role">ink · lead head, primary CTA</div></div>
+      <div><i style="background:#515248"></i><div class="hex">#515248</div><div class="role">ink-soft · closing clause, body</div></div>
+      <div><i style="background:#67685e"></i><div class="hex">#67685e</div><div class="role">ink-muted · nav, tunnel meta</div></div>
+      <div><i style="background:#ef3e02"></i><div class="hex">#ef3e02</div><div class="role">accent · tiny brand spark</div></div>
+      <div><i style="background:#16ad38"></i><div class="hex">#16ad38</div><div class="role">status · 6px availability dot</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Inter neo-grotesk, restrained weights" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; }
+    .aa { font-size: 116px; line-height: 0.82; letter-spacing: -0.04em; font-weight: 500; }
+    .set { font-size: 14px; line-height: 22px; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 22px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--taste-line); font-size: 21px; letter-spacing: -0.02em; }
+    .weights span { font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--taste-ink-muted); }
+    .name { grid-column: 1 / -1; margin-top: 14px; font-size: 12px; color: var(--taste-ink-muted); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+    <div class="weights">
+      <div style="font-weight:600">Koma Studio <span>600 · wordmark only</span></div>
+      <div style="font-weight:500">Quiet craft, built to hold <span>500 · display head, buttons, links</span></div>
+      <div style="font-weight:400">Objects arranged along a curved wall <span>400 · body subtext, micro-captions</span></div>
+    </div>
+    <div class="name">Inter (open-license swap for source neo-grotesk; ≈ measured from 1416×796 capture)</div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · display head to tunnel caption" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 208px; align-items: baseline; gap: 20px; padding: 14px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-muted); font-variant-numeric: tabular-nums; }
+    .soft { color: var(--taste-ink-soft); }
+  </style>
+  <div class="row"><span style="font: 500 74px/76px var(--taste-sans); letter-spacing: -0.038em">Room <span class="soft">to see.</span></span><span class="label">display · 500 · 74/76 · -0.038em</span></div>
+  <div class="row"><span style="font: 600 16px/20px var(--taste-sans); letter-spacing: -0.02em">Koma</span><span class="label">wordmark · 600 · 16/20 · -0.02em</span></div>
+  <div class="row"><span style="font: 400 15px/22px var(--taste-sans); color: var(--taste-ink-soft)">A studio shaping calm visual systems for makers who prefer precision over noise.</span><span class="label">subtext · 400 · 15/22 · -0.005em</span></div>
+  <div class="row"><span style="font: 500 13px/13px var(--taste-sans)">Explore archive</span><span class="label">control · 500 · 13/13 · -0.01em</span></div>
+  <div class="row"><span style="font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-muted)">Drag to explore</span><span class="label">micro · 400 · 12/16 · 0</span></div>
+</template>
+
+<template id="signature" data-name="Signature · concave 3D cylindrical tunnel under centered editorial block" data-w="960" data-h="580">
+  <style>
+    :host { display: flex; flex-direction: column; justify-content: space-between; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); overflow: hidden; user-select: none; }
+    .top { text-align: center; padding: 36px 32px 0; position: relative; z-index: 2; }
+    .eyeline { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--taste-ink-muted); }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--taste-accent); }
+    h1 { margin: 14px auto 0; font: 500 54px/1.04 var(--taste-sans); letter-spacing: -0.038em; }
+    h1 span { color: var(--taste-ink-soft); }
+    p { margin: 12px auto 0; max-width: 48ch; font: 400 14px/1.48 var(--taste-sans); color: var(--taste-ink-soft); }
+    .acts { margin-top: 18px; display: inline-flex; align-items: center; gap: 18px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border: 0; border-radius: var(--taste-radius); background: var(--taste-ink); color: var(--taste-surface); font: 500 13px/1 var(--taste-sans); cursor: pointer; transition: opacity 150ms var(--taste-ease), transform 150ms var(--taste-ease); }
+    .btn:hover { opacity: 0.88; }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible, .link:focus-visible, .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 4px; }
+    .link { font: 500 13px/1 var(--taste-sans); color: var(--taste-ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; background: none; border: 0; padding: 4px 0; }
+    .stage { position: relative; flex: 1; min-height: 310px; cursor: grab; overflow: hidden; perspective: 230px; perspective-origin: 50% 50%; }
+    .stage.is-drag { cursor: grabbing; }
+    .ring { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .tile { position: absolute; left: 50%; top: 50%; width: 224px; height: 264px; margin-left: -112px; margin-top: -132px; border-radius: 14px; overflow: hidden; backface-visibility: hidden; display: grid; place-items: center; box-sizing: border-box; }
+    .tile svg { width: 64%; height: 64%; display: block; }
+    .foot { display: flex; align-items: center; justify-content: space-between; padding: 0 24px 14px; font-size: 11.5px; color: var(--taste-ink-muted); position: relative; z-index: 2; }
+    .foot-right { display: inline-flex; align-items: center; gap: 14px; }
+    .pause { font: 500 11.5px/1 var(--taste-sans); color: var(--taste-ink-soft); background: none; border: 1px solid var(--taste-line); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+  </style>
+  <div class="top">
+    <div class="eyeline"><span class="dot" aria-hidden="true"></span>Visual systems studio · Kyoto / Zurich</div>
+    <h1>Form, with space <span>around it.</span></h1>
+    <p>An independent practice crafting marks, display systems, and quiet objects built to last.</p>
+    <div class="acts">
+      <button type="button" class="btn">Commission work &#8599;</button>
+      <button type="button" class="link">View index</button>
+    </div>
+  </div>
+  <div class="stage" aria-label="Draggable concave 3D specimen tunnel">
+    <div class="ring"></div>
+  </div>
+  <div class="foot">
+    <span>Drag to explore</span>
+    <span class="foot-right">
+      <span>24 specimens</span>
+      <button type="button" class="pause">Pause</button>
+    </span>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const stage = root.querySelector('.stage');
+    const ring = root.querySelector('.ring');
+    const pauseBtn = root.querySelector('.pause');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shapes = [
+      (fg) => `<circle cx="50" cy="50" r="30" fill="${fg}"/><circle cx="50" cy="50" r="13" fill="currentColor"/>`,
+      (fg) => `<rect x="18" y="18" width="64" height="64" rx="16" fill="none" stroke="${fg}" stroke-width="10"/><circle cx="50" cy="50" r="10" fill="${fg}"/>`,
+      (fg) => `<path d="M22 76 L50 20 L78 76 Z" fill="${fg}"/>`,
+      (fg) => `<rect x="20" y="20" width="26" height="60" rx="6" fill="${fg}"/><rect x="54" y="20" width="26" height="60" rx="13" fill="${fg}" opacity=".55"/>`,
+      (fg) => `<circle cx="38" cy="50" r="22" fill="${fg}"/><circle cx="62" cy="50" r="22" fill="${fg}" opacity=".45"/>`
+    ];
+    const cards = [
+      ['#a8f415','#0f110e'],['#141513','#f4f4ee'],['#ef3e02','#fafaf6'],['#1834e8','#ffffff'],
+      ['#e5e4da','#141513'],['#0f2422','#5eead4'],['#f2b9cb','#1c0f14'],['#221914','#e8bc8e'],
+      ['#0c2238','#7cd3f8'],['#f6f6f0','#0f110e'],['#d92616','#fff5ef'],['#1e2124','#f0f0ea'],
+      ['#1f5ae8','#f5f8ff'],['#e8e9df','#1c201b'],['#121311','#a8f415'],['#f4a228','#191106'],
+      ['#192b22','#d4e8c4'],['#251830','#e0c2f8'],['#efede5','#ef3e02'],['#101215','#ffffff'],
+      ['#2d4a22','#eef5db'],['#1c233a','#90b8ff'],['#e6dfd3','#1f1c18'],['#381414','#ff9478']
+    ];
+    const els = cards.map(([bg, fg], idx) => {
+      const el = document.createElement('div');
+      el.className = 'tile';
+      el.style.background = bg;
+      el.style.color = bg;
+      el.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${shapes[idx % shapes.length](fg)}</svg>`;
+      ring.appendChild(el);
+      return el;
+    });
+    const N = els.length;
+    const step = (Math.PI * 2) / N;
+    const R = 960;
+    const zOffset = 158;
+    let angle = 0;
+    let vel = 0;
+    let paused = reduced;
+    let dragging = false;
+    let lastX = 0;
+    if (reduced) pauseBtn.hidden = true;
+
+    const layout = () => {
+      for (let i = 0; i < N; i++) {
+        let a = ((i * step + angle) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+        const visible = Math.abs(a) < 1.48;
+        els[i].style.display = visible ? 'grid' : 'none';
+        if (!visible) continue;
+        const x = Math.sin(a) * R;
+        const z = zOffset - Math.cos(a) * R;
+        const deg = -(a * 180) / Math.PI;
+        els[i].style.transform = `translate3d(${x.toFixed(1)}px, 0px, ${z.toFixed(1)}px) rotateY(${deg.toFixed(2)}deg)`;
+      }
+    };
+
+    let raf = 0;
+    let prev = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      if (!dragging) {
+        if (!paused) angle += 0.13 * dt;
+        angle += vel;
+        vel *= 0.92;
+      }
+      layout();
+      raf = requestAnimationFrame(tick);
+    };
+    layout();
+    if (!reduced) raf = requestAnimationFrame(tick);
+
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      vel = 0;
+      stage.classList.add('is-drag');
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      const delta = dx * 0.002;
+      angle += delta;
+      vel = delta;
+      if (reduced) layout();
+    });
+    const endDrag = () => { dragging = false; stage.classList.remove('is-drag'); };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    });
+    return () => cancelAnimationFrame(raf);
+  });
+</script>
+
+<template id="buttons" data-name="Button · obsidian primary and underlined link, every state" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 16px 24px; padding: 28px; align-items: center; }
+    .label { font-size: 11.5px; color: var(--taste-ink-muted); }
+    .primary { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border: 0; border-radius: var(--taste-radius); background: var(--taste-ink); color: var(--taste-surface); font: 500 13px/1 var(--taste-sans); cursor: pointer; transition: opacity 150ms var(--taste-ease), transform 150ms var(--taste-ease); }
+    .primary:hover, .primary.is-hover { opacity: 0.86; }
+    .primary:active, .primary.is-press { transform: scale(0.97); }
+    .primary:focus-visible, .primary.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .link { font: 500 13px/1 var(--taste-sans); color: var(--taste-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; background: none; border: 0; padding: 6px 2px; cursor: pointer; transition: color 150ms var(--taste-ease); }
+    .link:hover, .link.is-hover { color: var(--taste-ink-soft); }
+    .link:active, .link.is-press { transform: translateY(1px); }
+    .link:focus-visible, .link.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 3px; }
+    @media (prefers-reduced-motion: reduce) { .primary, .link { transition: none; } }
+  </style>
+  <div class="grid">
+    <span class="label">rest</span><span class="label">hover</span><span class="label">press</span><span class="label">focus</span>
+    <button type="button" class="primary">Begin brief &#8599;</button>
+    <button type="button" class="primary is-hover">Begin brief &#8599;</button>
+    <button type="button" class="primary is-press">Begin brief &#8599;</button>
+    <button type="button" class="primary is-focus">Begin brief &#8599;</button>
+    <button type="button" class="link">Read notes</button>
+    <button type="button" class="link is-hover">Read notes</button>
+    <button type="button" class="link is-press">Read notes</button>
+    <button type="button" class="link is-focus">Read notes</button>
+  </div>
+</template>
+
+<template id="nav-bar" data-name="Navigation · airy top bar with mark, centered links and status" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font: 600 15px/1 var(--taste-sans); letter-spacing: -0.02em; color: var(--taste-ink); text-decoration: none; }
+    .mark { width: 22px; height: 22px; border-radius: 6px; background: var(--taste-accent); display: grid; place-items: center; }
+    .mark span { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--taste-surface); }
+    nav { display: flex; align-items: center; gap: 22px; }
+    nav a { font: 500 12.5px/1 var(--taste-sans); color: var(--taste-ink-muted); text-decoration: none; transition: color 140ms var(--taste-ease); }
+    nav a:first-child, nav a:hover { color: var(--taste-ink); }
+    .right { display: flex; align-items: center; gap: 16px; }
+    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--taste-ink-muted); }
+    .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--taste-status); }
+    .cta { height: 34px; padding: 0 14px; border: 0; border-radius: var(--taste-radius); background: var(--taste-ink); color: var(--taste-surface); font: 500 12.5px/1 var(--taste-sans); cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 4px; }
+    @media (prefers-reduced-motion: reduce) { nav a { transition: none; } }
+  </style>
+  <header>
+    <a href="#top" class="brand"><span class="mark" aria-hidden="true"><span></span></span>Koma</a>
+    <nav aria-label="Sample">
+      <a href="#work">Archive</a>
+      <a href="#about">Practice</a>
+      <a href="#notes">Notes</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="right">
+      <span class="status"><i aria-hidden="true"></i>Open Q2</span>
+      <button type="button" class="cta">Inquire</button>
+    </div>
+  </header>
+</template>
+
+<template id="motion-tunnel" data-name="Motion · concave perspective scaling across arc" data-w="560" data-h="240">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); overflow: hidden; }
+    .wrap { position: relative; height: 100%; perspective: 340px; }
+    .track { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .chip { position: absolute; left: 50%; top: 50%; width: 78px; height: 104px; margin: -52px 0 0 -39px; border-radius: 8px; outline: 1px solid rgba(15,17,14,.1); }
+    .pause { position: absolute; right: 16px; bottom: 14px; font: 500 11.5px/1 var(--taste-sans); color: var(--taste-ink-soft); background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: 6px; padding: 5px 10px; cursor: pointer; z-index: 2; }
+    .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+  </style>
+  <div class="wrap"><div class="track"></div></div>
+  <button type="button" class="pause">Pause</button>
+</template>
+<script>
+  taste.setup('motion-tunnel', (root) => {
+    const track = root.querySelector('.track');
+    const btn = root.querySelector('.pause');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tones = ['#0f110e','#dadbd0','#ef3e02','#515248','#1834e8','#a8f415','#c9cac0','#242620','#e2b89a','#0d3832','#e5e6dc','#1b1c18'];
+    const chips = tones.map((c) => {
+      const d = document.createElement('div');
+      d.className = 'chip';
+      d.style.background = c;
+      track.appendChild(d);
+      return d;
+    });
+    const N = chips.length;
+    const step = (Math.PI * 2) / N;
+    const R = 320;
+    let a0 = 0;
+    let paused = reduced;
+    if (reduced) btn.hidden = true;
+    const draw = () => {
+      for (let i = 0; i < N; i++) {
+        let a = ((i * step + a0) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+        const vis = Math.abs(a) < 1.45;
+        chips[i].style.display = vis ? 'block' : 'none';
+        if (!vis) continue;
+        const x = Math.sin(a) * R;
+        const z = 75 - Math.cos(a) * R;
+        chips[i].style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${(-(a * 180) / Math.PI).toFixed(1)}deg)`;
+      }
+    };
+    let raf = 0, last = performance.now();
+    const loop = (t) => {
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t;
+      if (!paused) a0 += 0.24 * dt;
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    draw();
+    if (!reduced) raf = requestAnimationFrame(loop);
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause'; });
+    return () => cancelAnimationFrame(raf);
+  });
+</script>
+
+<template id="application" data-name="Application · studio inquiry dialog on warm paper" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .box { padding: 32px; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 16px; border-bottom: 1px solid var(--taste-line); }
+    h2 { margin: 0; font: 500 26px/1.12 var(--taste-sans); letter-spacing: -0.03em; }
+    h2 span { color: var(--taste-ink-soft); }
+    .close { font: 500 12px/1 var(--taste-sans); color: var(--taste-ink-muted); background: none; border: 0; cursor: pointer; }
+    .fields { display: grid; gap: 14px; margin-top: 20px; }
+    label { display: grid; gap: 6px; font-size: 12px; color: var(--taste-ink-muted); }
+    input, textarea { font: 400 14px/1.45 var(--taste-sans); color: var(--taste-ink); background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 10px 12px; }
+    textarea { min-height: 76px; resize: vertical; }
+    input:focus-visible, textarea:focus-visible, .submit:focus-visible, .close:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+    .note { font-size: 12px; color: var(--taste-ink-muted); }
+    .submit { height: 38px; padding: 0 18px; border: 0; border-radius: var(--taste-radius); background: var(--taste-ink); color: var(--taste-surface); font: 500 13px/1 var(--taste-sans); cursor: pointer; }
+  </style>
+  <div class="box">
+    <div class="head">
+      <h2>New brief, <span>plainly told.</span></h2>
+      <button type="button" class="close">Esc</button>
+    </div>
+    <div class="fields">
+      <label>Project name<input type="text" value="Aoi Press"></label>
+      <label>Scope<textarea>Complete mark system and packaging proofs for autumn launch.</textarea></label>
+    </div>
+    <div class="foot">
+      <span class="note">Replies within two days</span>
+      <button type="button" class="submit">Send inquiry &#8599;</button>
+    </div>
+  </div>
+</template>
+
+</body>
+</html>

@@ -6,9 +6,8 @@ export const GITHUB_README_URL = 'https://github.com/ALIFKA-HUB/squircle#readme'
 export const GITHUB_API_URL = 'https://api.github.com/repos/ALIFKA-HUB/squircle';
 
 export const NAV_LINKS = [
+  { href: '#agents', label: 'Agents' },
   { href: '#icons', label: 'Icons' },
   { href: '#board', label: 'Board' },
-  { href: '#workflow', label: 'Workflow' },
-  { href: '#agents', label: 'Agents' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#faq', label: 'Questions' },
 ] as const;

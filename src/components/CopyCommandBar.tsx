@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from '@phosphor-icons/react';
 import { INSTALL_COMMAND } from '../lib/site';
 
@@ -15,17 +15,20 @@ export async function copyTextSafely(text: string): Promise<boolean> {
 export interface CopyCommandBarProps {
   command?: string;
   compact?: boolean;
-  variant?: 'default' | 'glass';
-  prefix?: string;
   className?: string;
+  primary?: boolean;
+  onInk?: boolean;
+  prefix?: string;
+  buttonLabel?: string;
 }
 
 export function CopyCommandBar({
   command = INSTALL_COMMAND,
-  compact = false,
-  variant = 'default',
-  prefix = '$',
   className = '',
+  primary = false,
+  onInk = false,
+  prefix = '$',
+  buttonLabel = 'Copy install',
 }: CopyCommandBarProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const timerRef = useRef<number | null>(null);
@@ -43,53 +46,47 @@ export function CopyCommandBar({
     timerRef.current = window.setTimeout(() => setStatus('idle'), 1800);
   }
 
-  const surfaceClass =
-    variant === 'glass'
-      ? 'glass-command rounded-2xl'
-      : 'rounded-xl border border-white/[0.08] bg-[#0B0B0D]';
-
-  const paddingClass =
-    variant === 'glass'
-      ? compact
-        ? 'px-3.5 py-2.5'
-        : 'px-4 py-3 sm:px-5 sm:py-3.5'
-      : compact
-        ? 'px-3 py-2.5'
-        : 'px-3.5 py-3';
+  const buttonClass = primary
+    ? 'btn btn--primary'
+    : onInk
+      ? 'btn btn--on-ink'
+      : 'btn';
 
   return (
-    <div className={`flex items-center justify-between gap-3 ${surfaceClass} ${paddingClass} ${className}`}>
-      <div className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
-        <code className="block whitespace-nowrap font-mono text-[12.5px] text-[#F4F3EE] tabular-nums sm:text-[13px]">
-          {prefix ? <span className="mr-2 select-none font-medium text-[#FF4F2B]">{prefix}</span> : null}
-          {command}
-        </code>
-      </div>
+    <div className={`${onInk ? 'cmd-bar cmd-bar--on-ink' : 'cmd-bar'} ${className}`.trim()}>
+      <code className="cmd-bar__code">
+        {prefix ? (
+          <span className="cmd-strip__prompt" aria-hidden="true">
+            {prefix}
+          </span>
+        ) : null}
+        {command}
+      </code>
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={status === 'copied' ? 'Command copied' : 'Copy command'}
-        className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#1C1C21] px-3 py-1.5 text-[12.5px] font-medium text-[#F4F3EE] transition-[background-color,border-color,transform] duration-150 hover:border-white/[0.22] hover:bg-[#222228] active:scale-[0.98]"
+        className={buttonClass}
+        aria-label={status === 'copied' ? 'Command copied' : buttonLabel}
       >
         {status === 'copied' ? (
           <>
-            <Check size={14} weight="bold" className="text-[#D9F99D]" aria-hidden="true" />
+            <Check size={16} weight="bold" aria-hidden="true" />
             <span>Copied</span>
           </>
         ) : status === 'error' ? (
-          <span>Select</span>
+          <span>Select text</span>
         ) : (
           <>
-            <Copy size={14} weight="regular" className="text-[#8E8E93]" aria-hidden="true" />
-            <span>Copy</span>
+            <Copy size={16} weight="regular" aria-hidden="true" />
+            <span>{buttonLabel}</span>
           </>
         )}
       </button>
-      <span className="sr-only" aria-live="polite">
+      <span className="visually-hidden" aria-live="polite">
         {status === 'copied'
           ? 'Command copied to clipboard.'
           : status === 'error'
-            ? 'Clipboard unavailable. Please select and copy manually.'
+            ? 'Clipboard unavailable. Select and copy manually.'
             : ''}
       </span>
     </div>

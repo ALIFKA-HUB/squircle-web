@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .cache/
+.hallmark/
 .vercel/
 .DS_Store
 *.local
