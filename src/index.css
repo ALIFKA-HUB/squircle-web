@@ -1,17 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #0B0B0D;
-  --color-surface: #121215;
-  --color-surface-elevated: #16161A;
-  --color-surface-hover: #1C1C21;
-  --color-surface-active: #222228;
-  --color-bone: #F4F3EE;
-  --color-stone: #8E8E93;
-  --color-muted: #82828A;
-  --color-lime-accent: #D9F99D;
-  --color-signal: #FF4F2B;
-
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -20,17 +9,8 @@
   color-scheme: dark;
   --bg-canvas: #0B0B0D;
   --bg-surface: #121215;
-  --bg-surface-elevated: #16161A;
-  --bg-surface-hover: #1C1C21;
-  --bg-surface-active: #222228;
   --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
   --text-primary: #F4F3EE;
-  --text-secondary: #8E8E93;
-  --text-muted: #82828A;
-  --text-on-light: #0B0B0D;
-  --accent-lime: #D9F99D;
-  --accent-signal: #FF4F2B;
 }
 
 html {

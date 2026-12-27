@@ -9,6 +9,12 @@ import { CopyCommandBar } from './CopyCommandBar';
 import { IconPicture } from './IconPicture';
 import { SectionReveal } from './SectionReveal';
 
+const CTA_TRIO = [
+  { slug: '04-bloop', alt: 'Bloop bare squircle', size: 104, sizesAttr: '(max-width: 639px) 76px, 104px', shellClass: 'hero-idle-float -mr-4 h-[76px] w-[76px] sm:h-[104px] sm:w-[104px]', tiltClass: '-rotate-8', shadowClass: 'drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]', duration: '5.8s', delay: '-1.1s' },
+  { slug: '12-prism', alt: 'Prism bare squircle', size: 120, sizesAttr: '(max-width: 639px) 88px, 120px', shellClass: 'hero-idle-float-alt z-10 h-[88px] w-[88px] sm:h-[120px] sm:w-[120px]', tiltClass: '', shadowClass: 'drop-shadow-[0_18px_28px_rgba(0,0,0,0.5)]', duration: '6.5s', delay: '-2.8s' },
+  { slug: '18-warp', alt: 'Warp bare squircle', size: 104, sizesAttr: '(max-width: 639px) 76px, 104px', shellClass: 'hero-idle-float -ml-4 h-[76px] w-[76px] sm:h-[104px] sm:w-[104px]', tiltClass: 'rotate-8', shadowClass: 'drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]', duration: '6.1s', delay: '-4.2s' },
+] as const;
+
 export function FinalCtaFooter() {
   return (
     <div className="section-cta-rig studio-seam relative overflow-hidden border-t border-white/[0.06]">
@@ -24,49 +30,24 @@ export function FinalCtaFooter() {
           {/* Floating tactile bare squircle trio with gentle desynchronized idle float */}
           <div className="mx-auto mb-8 flex items-center justify-center">
             <div className="flex items-center justify-center">
-              <div
-                className="hero-idle-float -mr-4 h-[76px] w-[76px] sm:h-[104px] sm:w-[104px]"
-                style={{ animationDuration: '5.8s', animationDelay: '-1.1s' }}
-              >
-                <div className="h-full w-full -rotate-8">
-                  <IconPicture
-                    slug="04-bloop"
-                    alt="Bloop bare squircle"
-                    variant="bare"
-                    size={104}
-                    sizesAttr="(max-width: 639px) 76px, 104px"
-                    className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
-                  />
+              {CTA_TRIO.map((icon) => (
+                <div
+                  key={icon.slug}
+                  className={icon.shellClass}
+                  style={{ animationDuration: icon.duration, animationDelay: icon.delay }}
+                >
+                  <div className={`h-full w-full ${icon.tiltClass}`}>
+                    <IconPicture
+                      slug={icon.slug}
+                      alt={icon.alt}
+                      variant="bare"
+                      size={icon.size}
+                      sizesAttr={icon.sizesAttr}
+                      className={`h-full w-full object-contain ${icon.shadowClass}`}
+                    />
+                  </div>
                 </div>
-              </div>
-              <div
-                className="hero-idle-float-alt z-10 h-[88px] w-[88px] sm:h-[120px] sm:w-[120px]"
-                style={{ animationDuration: '6.5s', animationDelay: '-2.8s' }}
-              >
-                <IconPicture
-                  slug="12-prism"
-                  alt="Prism bare squircle"
-                  variant="bare"
-                  size={120}
-                  sizesAttr="(max-width: 639px) 88px, 120px"
-                  className="h-full w-full object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.5)]"
-                />
-              </div>
-              <div
-                className="hero-idle-float -ml-4 h-[76px] w-[76px] sm:h-[104px] sm:w-[104px]"
-                style={{ animationDuration: '6.1s', animationDelay: '-4.2s' }}
-              >
-                <div className="h-full w-full rotate-8">
-                  <IconPicture
-                    slug="18-warp"
-                    alt="Warp bare squircle"
-                    variant="bare"
-                    size={104}
-                    sizesAttr="(max-width: 639px) 76px, 104px"
-                    className="h-full w-full object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
-                  />
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useMotionValueEvent,
@@ -15,10 +15,201 @@ import { SectionReveal } from './SectionReveal';
 
 type BoardViewMode = 'rail' | 'grid';
 
-const TOTAL_SLIDES = BOARD_PANELS.length + 1; // 0 = Full 3x3 Sheet, 1..9 = Panels 01..09
+const TOTAL_SLIDES = BOARD_PANELS.length + 1;
+const PILL_SLIDES = [{ number: '00', shortLabel: 'Full' }, ...BOARD_PANELS];
+const BOARD_VIEW_TABS = [
+  { id: 'rail', label: 'Panel Rail', Icon: Slideshow },
+  { id: 'grid', label: 'Full 3×3', Icon: GridFour },
+] as const;
 const CARD_WIDTH = 388;
 const CARD_GAP = 64;
 const CARD_STRIDE = CARD_WIDTH + CARD_GAP;
+
+function SwatchCopyList({
+  copiedHex,
+  onCopyHex,
+  variant,
+  highlight = false,
+}: {
+  copiedHex: string | null;
+  onCopyHex: (hex: string) => void;
+  variant: 'card' | 'bar' | 'grid';
+  highlight?: boolean;
+}) {
+  return (
+    <>
+      {NORI_SWATCHES.map((swatch) => {
+        const isCopied = copiedHex === swatch.hex;
+        const btnClass =
+          variant === 'card'
+            ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0B0B0D] px-1.5 py-0.5 font-mono text-[10.5px] text-[#8E8E93] transition-colors hover:border-white/[0.2] hover:text-[#F4F3EE]'
+            : variant === 'bar'
+              ? 'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#0B0B0D] px-2 py-1 text-[11.5px] transition-[border-color,background-color,transform] duration-150 hover:border-white/[0.18] hover:bg-[#1C1C21] active:scale-[0.97]'
+              : `inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] ${
+                  highlight
+                    ? 'border-[#FF4F2B]/40 bg-[#1C1C21]'
+                    : 'border-white/[0.08] bg-[#0B0B0D] hover:border-white/[0.16] hover:bg-[#1C1C21]'
+                }`;
+        return (
+          <button
+            key={swatch.hex}
+            type="button"
+            onClick={(e) => {
+              if (variant === 'card') e.stopPropagation();
+              onCopyHex(swatch.hex);
+            }}
+            aria-label={`Copy ${swatch.name} color ${swatch.hex}`}
+            className={btnClass}
+          >
+            <span
+              className={
+                variant === 'card'
+                  ? 'h-2.5 w-2.5 rounded-[3px] border border-white/[0.18]'
+                  : variant === 'bar'
+                    ? 'h-3 w-3 rounded-[3px] border border-white/[0.16]'
+                    : 'h-3.5 w-3.5 rounded-[4px] border border-white/[0.16]'
+              }
+              style={{ backgroundColor: swatch.hex }}
+              aria-hidden="true"
+            />
+            {variant === 'grid' && <span className="font-medium text-[#F4F3EE]">{swatch.name}</span>}
+            <span className={variant === 'card' ? (isCopied ? 'text-[#D9F99D]' : 'tabular-nums') : 'font-mono text-[11px] text-[#8E8E93] tabular-nums'}>
+              {isCopied ? (
+                variant === 'card' ? (
+                  'Copied'
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[#D9F99D]">
+                    <Check size={variant === 'bar' ? 10 : 11} weight="bold" aria-hidden="true" />
+                    Copied
+                  </span>
+                )
+              ) : (
+                swatch.hex
+              )}
+            </span>
+          </button>
+        );
+      })}
+    </>
+  );
+}
+
+function BoardHeaderControls({
+  compact = false,
+  subtitle,
+  viewMode,
+  activeSlide,
+  prefersReduced,
+  showArrows,
+  onModeSwitch,
+  onPrev,
+  onNext,
+}: {
+  compact?: boolean;
+  subtitle: string;
+  viewMode: BoardViewMode;
+  activeSlide: number;
+  prefersReduced: boolean;
+  showArrows: boolean;
+  onModeSwitch: (mode: BoardViewMode) => void;
+  onPrev: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <div
+      className={
+        compact
+          ? 'flex flex-wrap items-center justify-between gap-4'
+          : 'flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between'
+      }
+    >
+      <div className={compact ? 'min-w-0' : 'max-w-2xl'}>
+        <h2
+          id="board-heading"
+          className={
+            compact
+              ? 'text-[clamp(1.625rem,2.3vw,2.15rem)] font-semibold leading-[1.08] tracking-[-0.03em]'
+              : 'text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.10] tracking-[-0.03em]'
+          }
+        >
+          <span className="text-[#8E8E93]">One approved hero</span>{' '}
+          <span className="text-[#F4F3EE]">becomes a 3×3 system board</span>
+        </h2>
+        <p
+          className={
+            compact
+              ? 'mt-1.5 text-[14px] leading-[1.45] text-[#8E8E93]'
+              : 'mt-3.5 max-w-[56ch] text-[15.5px] leading-[1.55] text-[#8E8E93] sm:text-[17px]'
+          }
+        >
+          {subtitle}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <div
+          role="tablist"
+          aria-label="Board view mode"
+          className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#121215] p-1"
+        >
+          {BOARD_VIEW_TABS.map(({ id, label, Icon }) => {
+            const isActive = viewMode === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => onModeSwitch(id)}
+                className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150 ${
+                  isActive ? 'text-[#F4F3EE]' : 'text-[#8E8E93] hover:text-[#F4F3EE]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="board-view-pill"
+                    transition={
+                      prefersReduced
+                        ? { duration: 0.01 }
+                        : { type: 'spring', stiffness: 380, damping: 32 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-[#222228]"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon size={14} weight={isActive ? 'bold' : 'regular'} className="relative z-10" aria-hidden="true" />
+                <span className="relative z-10">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {showArrows && (
+          <div className="flex items-center gap-1.5" role="group" aria-label="Scroll board panels">
+            <button
+              type="button"
+              onClick={onPrev}
+              disabled={activeSlide === 0}
+              aria-label="Previous board slide"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#121215] text-[#F4F3EE] transition-[background-color,border-color,opacity,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <CaretLeft size={15} weight="bold" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={onNext}
+              disabled={activeSlide === TOTAL_SLIDES - 1}
+              aria-label="Next board slide"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#121215] text-[#F4F3EE] transition-[background-color,border-color,opacity,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <CaretRight size={15} weight="bold" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 interface CardMediaProps {
   slideIndex: number;
@@ -82,7 +273,7 @@ function BoardSlideBody({
               </span>
             </div>
             <h3 className="mt-1 text-[16px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#F4F3EE]">
-              Full 3×3 System Sheet
+              Full 3×3 system sheet
             </h3>
             <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.48] text-[#8E8E93]">
               Generated in one pass from 01-nori.png with locked silhouette proportions across every panel.
@@ -161,30 +352,7 @@ function BoardSlideBody({
 
         {panel.number === '05' ? (
           <div className="flex flex-wrap items-center gap-1.5 border-t border-white/[0.07] pt-2">
-            {NORI_SWATCHES.map((swatch) => {
-              const isCopied = copiedHex === swatch.hex;
-              return (
-                <button
-                  key={swatch.hex}
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onCopyHex(swatch.hex);
-                  }}
-                  aria-label={`Copy ${swatch.name} color ${swatch.hex}`}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0B0B0D] px-1.5 py-0.5 font-mono text-[10.5px] text-[#8E8E93] transition-colors hover:border-white/[0.2] hover:text-[#F4F3EE]"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-[3px] border border-white/[0.18]"
-                    style={{ backgroundColor: swatch.hex }}
-                    aria-hidden="true"
-                  />
-                  <span className={isCopied ? 'text-[#D9F99D]' : 'tabular-nums'}>
-                    {isCopied ? 'Copied' : swatch.hex}
-                  </span>
-                </button>
-              );
-            })}
+            <SwatchCopyList copiedHex={copiedHex} onCopyHex={onCopyHex} variant="card" />
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 border-t border-white/[0.07] pt-2 font-mono text-[10.5px] text-[#82828A]">
@@ -380,50 +548,11 @@ function BoardTelemetryBar({
             }}
             className="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5 pl-3 pr-6"
           >
-            <button
-              ref={(el) => {
-                pillBtnRefs.current[0] = el;
-              }}
-              type="button"
-              role="tab"
-              aria-selected={activeSlide === 0}
-              onClick={() => onJumpToSlide(0)}
-              className={`relative shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-1 text-[12px] font-medium transition-colors duration-150 ${
-                activeSlide === 0
-                  ? 'border-[#FF4F2B]/45 text-[#F4F3EE]'
-                  : 'border-white/[0.08] bg-[#0B0B0D] text-[#8E8E93] hover:border-white/[0.16] hover:text-[#F4F3EE]'
-              }`}
-            >
-              {activeSlide === 0 && (
-                <motion.span
-                  layoutId="board-panel-pill"
-                  transition={
-                    prefersReduced
-                      ? { duration: 0.01 }
-                      : { type: 'spring', stiffness: 380, damping: 32 }
-                  }
-                  className="absolute inset-0 rounded-full bg-[#222228]"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="relative z-10 inline-flex items-center gap-1">
-                <span
-                  className={`font-mono text-[11px] tabular-nums ${
-                    activeSlide === 0 ? 'text-[#FF4F2B]' : 'text-[#82828A]'
-                  }`}
-                >
-                  00
-                </span>
-                <span>Full</span>
-              </span>
-            </button>
-
-            {BOARD_PANELS.map((panel, idx) => {
-              const slideIdx = idx + 1;
+            {PILL_SLIDES.map((slide, slideIdx) => {
               const isActive = activeSlide === slideIdx;
               return (
                 <button
-                  key={panel.number}
+                  key={slide.number}
                   ref={(el) => {
                     pillBtnRefs.current[slideIdx] = el;
                   }}
@@ -455,9 +584,9 @@ function BoardTelemetryBar({
                         isActive ? 'text-[#FF4F2B]' : 'text-[#82828A]'
                       }`}
                     >
-                      {panel.number}
+                      {slide.number}
                     </span>
-                    <span>{panel.shortLabel}</span>
+                    <span>{slide.shortLabel}</span>
                   </span>
                 </button>
               );
@@ -467,34 +596,7 @@ function BoardTelemetryBar({
 
         {/* Compact Nori Swatch Copy Group */}
         <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-t border-white/[0.07] pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-          {NORI_SWATCHES.map((swatch) => {
-            const isCopied = copiedHex === swatch.hex;
-            return (
-              <button
-                key={swatch.hex}
-                type="button"
-                onClick={() => onCopyHex(swatch.hex)}
-                aria-label={`Copy ${swatch.name} color ${swatch.hex}`}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#0B0B0D] px-2 py-1 text-[11.5px] transition-[border-color,background-color,transform] duration-150 hover:border-white/[0.18] hover:bg-[#1C1C21] active:scale-[0.97]"
-              >
-                <span
-                  className="h-3 w-3 rounded-[3px] border border-white/[0.16]"
-                  style={{ backgroundColor: swatch.hex }}
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-[11px] text-[#8E8E93] tabular-nums">
-                  {isCopied ? (
-                    <span className="inline-flex items-center gap-1 text-[#D9F99D]">
-                      <Check size={10} weight="bold" aria-hidden="true" />
-                      Copied
-                    </span>
-                  ) : (
-                    swatch.hex
-                  )}
-                </span>
-              </button>
-            );
-          })}
+          <SwatchCopyList copiedHex={copiedHex} onCopyHex={onCopyHex} variant="bar" />
         </div>
       </div>
     </div>
@@ -563,86 +665,17 @@ function Sticky3DBoardRail({
       <div className="sticky top-14 flex h-[calc(100svh-3.5rem)] max-h-[880px] flex-col justify-between gap-5 overflow-hidden py-6 lg:gap-6 lg:py-8">
         {/* Pinned Single-Row Header Bar */}
         <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0">
-              <h2
-                id="board-heading"
-                className="text-[clamp(1.625rem,2.3vw,2.15rem)] font-semibold leading-[1.08] tracking-[-0.03em]"
-              >
-                <span className="text-[#8E8E93]">One approved hero</span>{' '}
-                <span className="text-[#F4F3EE]">becomes a 3×3 system board</span>
-              </h2>
-              <p className="mt-1.5 text-[14px] leading-[1.45] text-[#8E8E93]">
-                Scroll down to glide through all nine panels in 3D focus, or jump via the 3×3 minimap.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div
-                role="tablist"
-                aria-label="Board view mode"
-                className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#121215] p-1"
-              >
-                {(
-                  [
-                    { id: 'rail', label: 'Panel Rail', Icon: Slideshow },
-                    { id: 'grid', label: 'Full 3×3', Icon: GridFour },
-                  ] as const
-                ).map(({ id, label, Icon }) => {
-                  const isActive = viewMode === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => onModeSwitch(id)}
-                      className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150 ${
-                        isActive ? 'text-[#F4F3EE]' : 'text-[#8E8E93] hover:text-[#F4F3EE]'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="board-view-pill"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-[#222228]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <Icon
-                        size={14}
-                        weight={isActive ? 'bold' : 'regular'}
-                        className="relative z-10"
-                        aria-hidden="true"
-                      />
-                      <span className="relative z-10">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-1.5" role="group" aria-label="Scroll board panels">
-                <button
-                  type="button"
-                  onClick={() => jumpToSlide(activeSlide - 1)}
-                  disabled={activeSlide === 0}
-                  aria-label="Previous board slide"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#121215] text-[#F4F3EE] transition-[background-color,border-color,opacity,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <CaretLeft size={15} weight="bold" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => jumpToSlide(activeSlide + 1)}
-                  disabled={activeSlide === TOTAL_SLIDES - 1}
-                  aria-label="Next board slide"
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#121215] text-[#F4F3EE] transition-[background-color,border-color,opacity,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35"
-                >
-                  <CaretRight size={15} weight="bold" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
+          <BoardHeaderControls
+            compact
+            subtitle="Scroll down to move through all nine panels in 3D focus, or jump with the 3×3 minimap."
+            viewMode={viewMode}
+            activeSlide={activeSlide}
+            prefersReduced={false}
+            showArrows
+            onModeSwitch={onModeSwitch}
+            onPrev={() => jumpToSlide(activeSlide - 1)}
+            onNext={() => jumpToSlide(activeSlide + 1)}
+          />
         </div>
 
         {/* Center 3D Perspective Focus Stage */}
@@ -738,12 +771,6 @@ export function BoardInspector() {
   const slideRefs = useRef<Array<HTMLElement | null>>([]);
   const programmaticUntilRef = useRef<number>(0);
   const visibleSlidesRef = useRef<Set<number>>(new Set([0]));
-  const dragRef = useRef<{ active: boolean; startX: number; startScroll: number; moved: boolean }>({
-    active: false,
-    startX: 0,
-    startScroll: 0,
-    moved: false,
-  });
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -820,35 +847,6 @@ export function BoardInspector() {
     }
   }
 
-  function handleRailPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !railRef.current) return;
-    if ((e.target as HTMLElement).closest('button, a')) return;
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startScroll: railRef.current.scrollLeft,
-      moved: false,
-    };
-    railRef.current.style.scrollSnapType = 'none';
-    railRef.current.style.cursor = 'grabbing';
-  }
-
-  function handleRailPointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (!dragRef.current.active || !railRef.current) return;
-    const dx = e.clientX - dragRef.current.startX;
-    if (Math.abs(dx) > 6) dragRef.current.moved = true;
-    if (dragRef.current.moved) {
-      railRef.current.scrollLeft = dragRef.current.startScroll - dx;
-    }
-  }
-
-  function endRailDrag() {
-    if (!dragRef.current.active || !railRef.current) return;
-    dragRef.current.active = false;
-    railRef.current.style.scrollSnapType = '';
-    railRef.current.style.cursor = '';
-  }
-
   function selectGridPanel(index: number) {
     setGridPanelIdx(index);
     setActiveSlide(index + 1);
@@ -888,106 +886,25 @@ export function BoardInspector() {
         /* Mobile / Reduced-Motion Touch-Snap Rail OR Full 3x3 Interactive Grid */
         <div className="pt-20 sm:pt-24 lg:pt-28">
           <SectionReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl">
-                <h2
-                  id="board-heading"
-                  className="text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.10] tracking-[-0.03em]"
-                >
-                  <span className="text-[#8E8E93]">One approved hero</span>{' '}
-                  <span className="text-[#F4F3EE]">becomes a 3×3 system board</span>
-                </h2>
-                <p className="mt-3.5 max-w-[56ch] text-[15.5px] leading-[1.55] text-[#8E8E93] sm:text-[17px]">
-                  Swipe through all nine matched panels built from an approved hero card, or switch to the full 3×3 sheet.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <div
-                  role="tablist"
-                  aria-label="Board view mode"
-                  className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#121215] p-1"
-                >
-                  {(
-                    [
-                      { id: 'rail', label: 'Panel Rail', Icon: Slideshow },
-                      { id: 'grid', label: 'Full 3×3', Icon: GridFour },
-                    ] as const
-                  ).map(({ id, label, Icon }) => {
-                    const isActive = viewMode === id;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => handleModeSwitch(id)}
-                        className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150 ${
-                          isActive ? 'text-[#F4F3EE]' : 'text-[#8E8E93] hover:text-[#F4F3EE]'
-                        }`}
-                      >
-                        {isActive && (
-                          <motion.span
-                            layoutId="board-view-pill"
-                            transition={
-                              prefersReduced
-                                ? { duration: 0.01 }
-                                : { type: 'spring', stiffness: 380, damping: 32 }
-                            }
-                            className="absolute inset-0 rounded-lg bg-[#222228]"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <Icon
-                          size={14}
-                          weight={isActive ? 'bold' : 'regular'}
-                          className="relative z-10"
-                          aria-hidden="true"
-                        />
-                        <span className="relative z-10">{label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {viewMode === 'rail' && (
-                  <div className="flex items-center gap-1.5" role="group" aria-label="Scroll board panels">
-                    <button
-                      type="button"
-                      onClick={() => scrollFallbackRailTo(activeSlide - 1)}
-                      disabled={activeSlide === 0}
-                      aria-label="Previous board slide"
-                      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#121215] text-[#F4F3EE] transition-[background-color,border-color,opacity,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      <CaretLeft size={15} weight="bold" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollFallbackRailTo(activeSlide + 1)}
-                      disabled={activeSlide === TOTAL_SLIDES - 1}
-                      aria-label="Next board slide"
-                      className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/[0.1] bg-[#121215] text-[#F4F3EE] transition-[background-color,border-color,opacity,transform] duration-150 hover:border-white/[0.22] hover:bg-[#1C1C21] active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-35"
-                    >
-                      <CaretRight size={15} weight="bold" aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
+            <BoardHeaderControls
+              subtitle="Swipe through all nine matched panels built from an approved hero card, or switch to the full 3×3 sheet."
+              viewMode={viewMode}
+              activeSlide={activeSlide}
+              prefersReduced={prefersReduced}
+              showArrows={viewMode === 'rail'}
+              onModeSwitch={handleModeSwitch}
+              onPrev={() => scrollFallbackRailTo(activeSlide - 1)}
+              onNext={() => scrollFallbackRailTo(activeSlide + 1)}
+            />
           </SectionReveal>
 
           {viewMode === 'rail' ? (
             <div className="mt-8">
               <div
                 ref={railRef}
-                onPointerDown={handleRailPointerDown}
-                onPointerMove={handleRailPointerMove}
-                onPointerUp={endRailDrag}
-                onPointerCancel={endRailDrag}
-                onPointerLeave={endRailDrag}
                 tabIndex={0}
                 aria-label="Horizontal 3x3 icon system board panels"
-                className="no-scrollbar flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pl-[max(1rem,calc((100vw-80rem)/2+1rem))] pr-6 sm:gap-5 sm:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] sm:pr-12"
+                className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 pl-[max(1rem,calc((100vw-80rem)/2+1rem))] pr-6 sm:gap-5 sm:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))] sm:pr-12"
               >
                 <article
                   ref={(el) => {
@@ -1134,42 +1051,15 @@ export function BoardInspector() {
 
                 <div className="shrink-0">
                   <p className="mb-2 font-mono text-[11px] text-[#82828A]">
-                    Nori palette (click to copy)
+                    Nori palette, click to copy
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    {NORI_SWATCHES.map((swatch) => {
-                      const isCopied = copiedHex === swatch.hex;
-                      return (
-                        <button
-                          key={swatch.hex}
-                          type="button"
-                          onClick={() => handleCopyHex(swatch.hex)}
-                          aria-label={`Copy ${swatch.name} color ${swatch.hex}`}
-                          className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] transition-[border-color,background-color,transform] duration-150 active:scale-[0.98] ${
-                            gridPanelIdx === 4
-                              ? 'border-[#FF4F2B]/40 bg-[#1C1C21]'
-                              : 'border-white/[0.08] bg-[#0B0B0D] hover:border-white/[0.16] hover:bg-[#1C1C21]'
-                          }`}
-                        >
-                          <span
-                            className="h-3.5 w-3.5 rounded-[4px] border border-white/[0.16]"
-                            style={{ backgroundColor: swatch.hex }}
-                            aria-hidden="true"
-                          />
-                          <span className="font-medium text-[#F4F3EE]">{swatch.name}</span>
-                          <span className="font-mono text-[11.5px] text-[#8E8E93] tabular-nums">
-                            {isCopied ? (
-                              <span className="inline-flex items-center gap-1 text-[#D9F99D]">
-                                <Check size={11} weight="bold" aria-hidden="true" />
-                                Copied
-                              </span>
-                            ) : (
-                              swatch.hex
-                            )}
-                          </span>
-                        </button>
-                      );
-                    })}
+                    <SwatchCopyList
+                      copiedHex={copiedHex}
+                      onCopyHex={handleCopyHex}
+                      variant="grid"
+                      highlight={gridPanelIdx === 4}
+                    />
                   </div>
                 </div>
               </div>
@@ -1210,7 +1100,7 @@ export function BoardInspector() {
         </div>
 
         <p className="mt-6 font-mono text-[11.5px] text-[#82828A]">
-          Instant Hero-to-Board upgrade: request 2×2, 2×3, or 3×3 from any approved icon without restarting discovery.
+          Upgrade any approved hero icon to a 2×2, 2×3, or 3×3 board without restarting discovery.
         </p>
       </div>
 

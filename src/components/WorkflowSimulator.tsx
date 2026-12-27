@@ -48,8 +48,8 @@ export function WorkflowSimulator() {
               id="workflow-heading"
               className="text-[clamp(1.875rem,3.2vw,2.5rem)] font-semibold leading-[1.10] tracking-[-0.03em]"
             >
-              <span className="text-[#8E8E93]">From repo read to review,</span>{' '}
-              <span className="text-[#F4F3EE]">every pass is structured</span>
+              <span className="text-[#8E8E93]">Read the repo,</span>{' '}
+              <span className="text-[#F4F3EE]">then score every pass</span>
             </h2>
             <p className="mt-3.5 max-w-[58ch] text-[15.5px] leading-[1.55] text-[#8E8E93] sm:text-[17px]">
               Trace one real session across three visual spectrums before grabbing a starter prompt in Quickstart.
@@ -270,7 +270,7 @@ export function WorkflowSimulator() {
                 {stepIdx === 3 && (
                   <div className="mt-5 space-y-4">
                     <p className="text-[14.5px] leading-[1.58] text-[#8E8E93]">
-                      Once a Single Hero Card is approved, ask for a board upgrade in one sentence. Squircle carries forward the locked silhouette and skips discovery completely.
+                      Once you approve a Single Hero Card, ask for a board upgrade in one sentence. Squircle keeps the locked silhouette and skips discovery.
                     </p>
                     <div className="rounded-xl border border-white/[0.08] bg-[#0B0B0D] px-4 py-3.5">
                       <code className="font-mono text-[12.5px] text-[#F4F3EE]">
@@ -278,7 +278,7 @@ export function WorkflowSimulator() {
                       </code>
                     </div>
                     <p className="font-mono text-[12px] text-[#82828A]">
-                      Anchor: Image 1 approved hero card / Zero re-interviewing
+                      Uses the approved hero card as Image 1 and skips discovery.
                     </p>
                   </div>
                 )}
@@ -643,7 +643,7 @@ export function WorkflowSimulator() {
                     Overriding hard gates
                   </h3>
                   <p className="mt-2 text-[14px] leading-[1.52] text-[#8E8E93]">
-                    Outputs that trip any gate are rejected before delivery, even if the base score passes.
+                    Squircle rejects any output that trips a hard gate, even when its numeric score passes 85.
                   </p>
 
                   {/* Accepted vs Struck-Out Rejection Ledger */}

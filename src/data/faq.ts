@@ -9,7 +9,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'requirements',
     question: 'What do I need to run /squircle?',
     answer:
-      'Any coding or design agent that supports Agent Skills (installed via npx skills add) and has a raster image-generation tool. If your runtime cannot generate images, Squircle still completes discovery and returns the locked direction plus the complete raster prompt to paste anywhere.',
+      'Any coding or design agent that supports Agent Skills, installed via npx skills add, and has a raster image tool. If your runtime cannot generate images, Squircle still completes discovery and returns the locked direction plus the complete raster prompt to paste anywhere.',
   },
   {
     id: 'raster-only',
@@ -21,7 +21,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'flat-2d',
     question: 'Can I generate flat 2D icons instead of Soft Tactile Studio?',
     answer:
-      'Yes. Soft Tactile Studio is the default across Playful Mascot, Soft Optical, and Tech Geometric icons, and Pure Flat 2D Graphic is offered explicitly during Branch 3 discovery or whenever you request it upfront.',
+      'Yes. Soft Tactile Studio is the default across Playful Mascot, Soft Optical, and Tech Geometric icons. Pick Pure Flat 2D Graphic during Branch 3 discovery, or request it upfront.',
   },
   {
     id: 'board-upgrade',
@@ -33,7 +33,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'references',
     question: 'How does Squircle handle visual reference images?',
     answer:
-      'Attach any reference and pick a similarity dial (30%, 50%, 70% default, or 85%). Squircle translates lighting softness and color restraint while enforcing at least three structural differences and blocking exact faces, watermarks, or proprietary silhouettes.',
+      'Attach a reference image and pick a similarity dial at 30, 50, 70, or 85%, with 70% as the default. Squircle matches lighting softness and palette restraint, enforces at least three structural differences, and blocks exact faces, watermarks, or proprietary silhouettes.',
   },
   {
     id: 'license',

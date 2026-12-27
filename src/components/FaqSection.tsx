@@ -1,9 +1,22 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Check, Copy, Plus } from '@phosphor-icons/react';
 import { FAQ_ITEMS } from '../data/faq';
 import { QUICKSTART_PROMPTS } from '../data/quickstart';
 import { copyTextSafely } from './CopyCommandBar';
 import { SectionReveal } from './SectionReveal';
+
+const FAQ_SCHEMA_JSON = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer,
+    },
+  })),
+});
 
 export function FaqSection() {
   const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
@@ -19,23 +32,6 @@ export function FaqSection() {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
   }, []);
-
-  const faqSchemaJson = useMemo(
-    () =>
-      JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: FAQ_ITEMS.map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: item.answer,
-          },
-        })),
-      }),
-    []
-  );
 
   function toggle(id: string) {
     setOpenId((prev) => (prev === id ? null : id));
@@ -218,7 +214,7 @@ export function FaqSection() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: faqSchemaJson }}
+        dangerouslySetInnerHTML={{ __html: FAQ_SCHEMA_JSON }}
       />
     </section>
   );

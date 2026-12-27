@@ -1,7 +1,6 @@
 export type IconSpectrum = 'mascot' | 'optical' | 'tech';
 
 export interface SquircleIcon {
-  id: number;
   slug: string;
   name: string;
   spectrum: IconSpectrum;
@@ -31,26 +30,26 @@ export const SPECTRUM_FILTERS: Array<{ id: 'all' | IconSpectrum; label: string; 
 ];
 
 export const ICONS: SquircleIcon[] = [
-  { id: 1, slug: '01-nori', name: 'Nori', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Habit pet', edgeTint: '#C9D8B6' },
-  { id: 2, slug: '02-milo', name: 'Milo', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Sleep tracker', edgeTint: '#7A8CE8' },
-  { id: 3, slug: '03-zest', name: 'Zest', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Energy timer', edgeTint: '#F59E42' },
-  { id: 4, slug: '04-bloop', name: 'Bloop', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Hydration log', edgeTint: '#4CD4E0' },
-  { id: 5, slug: '05-crumb', name: 'Crumb', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Recipe keeper', edgeTint: '#D99B52' },
-  { id: 6, slug: '06-pip', name: 'Pip', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Daily check-in', edgeTint: '#5FA87D' },
-  { id: 7, slug: '07-kibo', name: 'Kibo', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Study buddy', edgeTint: '#E6C27A' },
-  { id: 8, slug: '08-soot', name: 'Soot', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Lo-fi player', edgeTint: '#E87A82' },
-  { id: 9, slug: '09-lumen', name: 'Lumen', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Soundscape', edgeTint: '#7EA8FF' },
-  { id: 10, slug: '10-vela', name: 'Vela', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Sky & weather', edgeTint: '#69A9F5' },
-  { id: 11, slug: '11-chime', name: 'Chime', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Gentle reminders', edgeTint: '#E5A94C' },
-  { id: 12, slug: '12-prism', name: 'Prism', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Color studio', edgeTint: '#E8769C' },
-  { id: 13, slug: '13-drift', name: 'Drift', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Breathwork', edgeTint: '#5ED8C9' },
-  { id: 14, slug: '14-echo', name: 'Echo', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Voice memos', edgeTint: '#9894E8' },
-  { id: 15, slug: '15-pulse', name: 'Pulse', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Telemetry signal', edgeTint: '#3BE0CF' },
-  { id: 16, slug: '16-lockdiff', name: 'Lockdiff', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Diff & security', edgeTint: '#F2A43B' },
-  { id: 17, slug: '17-nodegrid', name: 'Nodegrid', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Workflow graph', edgeTint: '#52D9A8' },
-  { id: 18, slug: '18-warp', name: 'Warp', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'File transfer', edgeTint: '#4E82FF' },
-  { id: 19, slug: '19-trace', name: 'Trace', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'API debugger', edgeTint: '#F25C78' },
-  { id: 20, slug: '20-vaulta', name: 'Vaulta', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Secret vault', edgeTint: '#5B8BFF' },
+  { slug: '01-nori', name: 'Nori', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Habit pet', edgeTint: '#C9D8B6' },
+  { slug: '02-milo', name: 'Milo', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Sleep tracker', edgeTint: '#7A8CE8' },
+  { slug: '03-zest', name: 'Zest', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Energy timer', edgeTint: '#F59E42' },
+  { slug: '04-bloop', name: 'Bloop', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Hydration log', edgeTint: '#4CD4E0' },
+  { slug: '05-crumb', name: 'Crumb', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Recipe keeper', edgeTint: '#D99B52' },
+  { slug: '06-pip', name: 'Pip', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Daily check-in', edgeTint: '#5FA87D' },
+  { slug: '07-kibo', name: 'Kibo', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Study buddy', edgeTint: '#E6C27A' },
+  { slug: '08-soot', name: 'Soot', spectrum: 'mascot', spectrumLabel: 'Playful Mascot', descriptor: 'Lo-fi player', edgeTint: '#E87A82' },
+  { slug: '09-lumen', name: 'Lumen', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Soundscape', edgeTint: '#7EA8FF' },
+  { slug: '10-vela', name: 'Vela', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Sky & weather', edgeTint: '#69A9F5' },
+  { slug: '11-chime', name: 'Chime', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Gentle reminders', edgeTint: '#E5A94C' },
+  { slug: '12-prism', name: 'Prism', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Color studio', edgeTint: '#E8769C' },
+  { slug: '13-drift', name: 'Drift', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Breathwork', edgeTint: '#5ED8C9' },
+  { slug: '14-echo', name: 'Echo', spectrum: 'optical', spectrumLabel: 'Soft Optical', descriptor: 'Voice memos', edgeTint: '#9894E8' },
+  { slug: '15-pulse', name: 'Pulse', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Telemetry signal', edgeTint: '#3BE0CF' },
+  { slug: '16-lockdiff', name: 'Lockdiff', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Diff & security', edgeTint: '#F2A43B' },
+  { slug: '17-nodegrid', name: 'Nodegrid', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Workflow graph', edgeTint: '#52D9A8' },
+  { slug: '18-warp', name: 'Warp', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'File transfer', edgeTint: '#4E82FF' },
+  { slug: '19-trace', name: 'Trace', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'API debugger', edgeTint: '#F25C78' },
+  { slug: '20-vaulta', name: 'Vaulta', spectrum: 'tech', spectrumLabel: 'Tech Geometric', descriptor: 'Secret vault', edgeTint: '#5B8BFF' },
 ];
 
 export const ICON_BY_SLUG: Record<string, SquircleIcon> = Object.fromEntries(

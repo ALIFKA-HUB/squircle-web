@@ -15,7 +15,6 @@ import {
   type IconSpectrum,
   type SquircleIcon,
 } from '../data/icons';
-import { Z_INDEX } from '../lib/z-index';
 import { IconPicture } from './IconPicture';
 import { SectionReveal } from './SectionReveal';
 
@@ -23,6 +22,12 @@ type DisplayMode = 'ambient' | 'bare' | 'dock';
 type ScaleValue = 32 | 60 | 180;
 
 const SCALE_STEPS: ScaleValue[] = [32, 60, 180];
+
+const MODAL_SCALE_PREVIEWS = [
+  { label: '180px', size: 132, boxClass: 'h-[116px] w-[116px] sm:h-[132px] sm:w-[132px]', shadowClass: 'drop-shadow-[0_12px_22px_rgba(0,0,0,0.5)]', altSuffix: 'at 180px scale preview' },
+  { label: '60px', size: 60, boxClass: 'h-[60px] w-[60px]', shadowClass: 'drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]', altSuffix: 'at 60px' },
+  { label: '32px', size: 32, boxClass: 'h-[32px] w-[32px]', shadowClass: 'drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]', altSuffix: 'at 32px' },
+] as const;
 
 interface DockIconProps {
   icon: SquircleIcon;
@@ -228,7 +233,7 @@ export function IconGallery() {
           <span className="text-[#F4F3EE]">across three spectrums</span>
         </h2>
         <p className="mt-3 max-w-[58ch] text-[15.5px] leading-[1.55] text-[#8E8E93] sm:text-[17px]">
-          Filter by visual spectrum, test legibility down to 32px, and preview how each icon lands in iOS.
+          Filter by visual spectrum, test legibility down to 32px, and preview how each icon looks on an iOS dock.
         </p>
 
         {/* Unified Sculptural Workbench Toolbar */}
@@ -493,8 +498,7 @@ export function IconGallery() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReduced ? 0.01 : 0.18, ease: 'easeOut' }}
-            className="fixed inset-0 flex items-center justify-center bg-[#0B0B0D]/82 p-4"
-            style={{ zIndex: Z_INDEX.modal }}
+            className="fixed inset-0 z-40 flex items-center justify-center bg-[#0B0B0D]/82 p-4"
             onClick={closeModal}
           >
             <motion.div
@@ -558,7 +562,7 @@ export function IconGallery() {
                     />
                   </div>
                   <p className="mt-2.5 font-mono text-[11.5px] text-[#82828A]">
-                    Ambient Hero Card (1:1)
+                    Ambient hero card, 1:1
                   </p>
                 </div>
 
@@ -569,55 +573,27 @@ export function IconGallery() {
                   </div>
 
                   <div className="flex items-end justify-around gap-3 py-4">
-                    <div className="flex flex-col items-center gap-2.5">
-                      <div className="h-[116px] w-[116px] sm:h-[132px] sm:w-[132px]">
-                        <IconPicture
-                          slug={selectedIcon.slug}
-                          alt={`${selectedIcon.name} at 180px scale preview`}
-                          variant="bare"
-                          size={132}
-                          sizesAttr="132px"
-                          className="h-full w-full object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.5)]"
-                        />
+                    {MODAL_SCALE_PREVIEWS.map((preview) => (
+                      <div key={preview.label} className="flex flex-col items-center gap-2.5">
+                        <div className={preview.boxClass}>
+                          <IconPicture
+                            slug={selectedIcon.slug}
+                            alt={`${selectedIcon.name} ${preview.altSuffix}`}
+                            variant="bare"
+                            size={preview.size}
+                            sizesAttr={`${preview.size}px`}
+                            className={`h-full w-full object-contain ${preview.shadowClass}`}
+                          />
+                        </div>
+                        <span className="font-mono text-[11px] tabular-nums text-[#82828A]">
+                          {preview.label}
+                        </span>
                       </div>
-                      <span className="font-mono text-[11px] tabular-nums text-[#82828A]">
-                        180px
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2.5">
-                      <div className="h-[60px] w-[60px]">
-                        <IconPicture
-                          slug={selectedIcon.slug}
-                          alt={`${selectedIcon.name} at 60px`}
-                          variant="bare"
-                          size={60}
-                          sizesAttr="60px"
-                          className="h-full w-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]"
-                        />
-                      </div>
-                      <span className="font-mono text-[11px] tabular-nums text-[#82828A]">
-                        60px
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center gap-2.5">
-                      <div className="h-[32px] w-[32px]">
-                        <IconPicture
-                          slug={selectedIcon.slug}
-                          alt={`${selectedIcon.name} at 32px`}
-                          variant="bare"
-                          size={32}
-                          sizesAttr="32px"
-                          className="h-full w-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)]"
-                        />
-                      </div>
-                      <span className="font-mono text-[11px] tabular-nums text-[#82828A]">
-                        32px
-                      </span>
-                    </div>
+                    ))}
                   </div>
 
                   <p className="text-[12.5px] leading-[1.52] text-[#8E8E93]">
-                    Large icon scaled down to fit side by side. Bare superellipse crop checked across 180px, 60px, and 32px so silhouette clarity survives small sizes.
+                    The 180px preview scales down to fit side by side. Each bare squircle crop is checked at 180px, 60px, and 32px so the silhouette stays legible at small sizes.
                   </p>
                 </div>
               </div>

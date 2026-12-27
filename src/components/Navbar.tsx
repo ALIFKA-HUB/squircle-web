@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { GithubLogo, Star } from '@phosphor-icons/react';
 import { GITHUB_API_URL, GITHUB_REPO_URL, NAV_LINKS } from '../lib/site';
-import { Z_INDEX } from '../lib/z-index';
 import { IconPicture } from './IconPicture';
 
 function formatStarCount(count: number): string {
@@ -30,10 +29,7 @@ export function Navbar() {
   }, []);
 
   return (
-    <header
-      className="nav-surface sticky top-0 border-b border-white/[0.08]"
-      style={{ zIndex: Z_INDEX.navbar }}
-    >
+    <header className="nav-surface sticky top-0 z-20 border-b border-white/[0.08]">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href="#"

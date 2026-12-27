@@ -70,7 +70,7 @@ export const AGENT_TABS: AgentTab[] = [
     tip: 'Call the skill by name or attach a reference image to steer the style dial.',
     installCommand: INSTALL_COMMAND,
     sampleInvoke: '$squircle Create a Tech Geometric telemetry icon with folded pine bands.',
-    runtimeNote: 'Supports reference similarity dials (30 / 50 / 70 / 85%) with protected signature exclusions.',
+    runtimeNote: 'Codex supports reference similarity dials at 30, 50, 70, or 85% and excludes protected signatures.',
     trace: [
       {
         call: 'Skill(squircle)',
@@ -136,7 +136,7 @@ export const AGENT_TABS: AgentTab[] = [
     tip: 'Run from your project root so Squircle can read README and theme tokens.',
     installCommand: INSTALL_COMMAND,
     sampleInvoke: '/squircle Upgrade this hero card to a 3×3 Full Icon-System Board.',
-    runtimeNote: 'Standalone Markdown skill requiring zero external companion skills or provider wrappers.',
+    runtimeNote: 'This standalone Markdown skill needs no companion skills or provider wrappers.',
     trace: [
       {
         call: 'Skill(squircle)',
@@ -166,7 +166,7 @@ export const AGENT_TABS: AgentTab[] = [
     previewSlug: '12-prism',
     outputFile: '12-prism.png',
     outputFormat: '1:1 Hero Card',
-    tip: 'Uses the built-in raster image generator automatically with zero CLI wrappers.',
+    tip: 'Calls the built-in raster image generator with no CLI wrappers.',
     installCommand: INSTALL_COMMAND,
     sampleInvoke: '/squircle Design a Soft Optical color studio icon over crisp studio rings.',
     runtimeNote: 'Generates the hero card, scores 85+/100 across 1024 to 32px, and caps auto-revisions at 2 passes.',

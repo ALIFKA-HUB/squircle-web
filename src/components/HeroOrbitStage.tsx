@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import type { MotionValue } from 'motion/react';
 import { HERO_MOBILE_ARC, HERO_ORBIT_ICONS, ICON_BY_SLUG } from '../data/icons';
 import type { HeroOrbitItem, SquircleIcon } from '../data/icons';
-import { Z_INDEX } from '../lib/z-index';
 import { IconPicture } from './IconPicture';
 
 const FLIP_SPRING = {
@@ -116,7 +115,7 @@ interface OrbitIconTileProps {
   finePointer: boolean;
   reduceMotion: boolean;
   onBounceEnter: (bounce: ActiveHeroBounce) => void;
-  onBounceLeave: (slug: string) => void;
+  onBounceLeave: () => void;
 }
 
 function OrbitIconTile({
@@ -131,8 +130,6 @@ function OrbitIconTile({
   onBounceLeave,
 }: OrbitIconTileProps) {
   const [isAmbient, setIsAmbient] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
 
   const rawX = useTransform(pointerX, [-1, 1], [-item.parallaxX, item.parallaxX]);
   const rawY = useTransform(pointerY, [-1, 1], [-item.parallaxY, item.parallaxY]);
@@ -146,7 +143,6 @@ function OrbitIconTile({
   );
 
   const parallaxActive = finePointer && !reduceMotion;
-  const showTooltip = isHovered || isFocused;
   const tooltipAbove = item.positionClass.includes('bottom-');
   const mobileSize = item.hideBelowXl ? 96 : item.slug === '09-lumen' || item.slug === '12-prism' ? 104 : 108;
   const sizesAttr = `(min-width: 1280px) ${item.pixelSize}px, ${mobileSize}px`;
@@ -166,7 +162,7 @@ function OrbitIconTile({
         initial={reduceMotion ? false : { opacity: 0, scale: 0.72, y: 24 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={reduceMotion ? { duration: 0.01 } : { ...ENTRANCE_SPRING, delay: entranceDelay }}
-        className="relative"
+        className="group relative"
       >
         <motion.button
           type="button"
@@ -174,22 +170,10 @@ function OrbitIconTile({
             setIsAmbient((prev) => !prev);
             onBounceEnter({ slug: icon.slug, side: item.side, color: icon.edgeTint });
           }}
-          onPointerEnter={() => {
-            setIsHovered(true);
-            onBounceEnter({ slug: icon.slug, side: item.side, color: icon.edgeTint });
-          }}
-          onPointerLeave={() => {
-            setIsHovered(false);
-            onBounceLeave(icon.slug);
-          }}
-          onFocus={() => {
-            setIsFocused(true);
-            onBounceEnter({ slug: icon.slug, side: item.side, color: icon.edgeTint });
-          }}
-          onBlur={() => {
-            setIsFocused(false);
-            onBounceLeave(icon.slug);
-          }}
+          onPointerEnter={() => onBounceEnter({ slug: icon.slug, side: item.side, color: icon.edgeTint })}
+          onPointerLeave={onBounceLeave}
+          onFocus={() => onBounceEnter({ slug: icon.slug, side: item.side, color: icon.edgeTint })}
+          onBlur={onBounceLeave}
           aria-pressed={isAmbient}
           aria-label={`${icon.name}, ${icon.descriptor}. Showing ${isAmbient ? 'Ambient card' : 'Bare squircle'}. Click to flip to ${isAmbient ? 'Bare squircle' : 'Ambient card'}.`}
           animate={{ rotate: isAmbient ? 0 : item.rotate }}
@@ -220,27 +204,19 @@ function OrbitIconTile({
           </span>
         </motion.button>
 
-        <AnimatePresence>
-          {showTooltip && (
-            <motion.span
-              role="tooltip"
-              initial={reduceMotion ? false : { opacity: 0, y: tooltipAbove ? 4 : -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: tooltipAbove ? 4 : -4 }}
-              transition={reduceMotion ? { duration: 0.01 } : { duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#16161A] px-2.5 py-1.5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.48)] ${
-                tooltipAbove ? 'bottom-full mb-3' : 'top-full mt-3'
-              }`}
-            >
-              <span className="block text-[12px] font-medium leading-tight text-[#F4F3EE]">
-                {icon.name}
-              </span>
-              <span className="mt-0.5 block font-mono text-[10.5px] leading-tight text-[#8E8E93]">
-                {isAmbient ? 'Click for Bare' : 'Click for Ambient'}
-              </span>
-            </motion.span>
-          )}
-        </AnimatePresence>
+        <span
+          role="tooltip"
+          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#16161A] px-2.5 py-1.5 text-center opacity-0 shadow-[0_10px_24px_rgba(0,0,0,0.48)] transition-[opacity,transform] duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none ${
+            tooltipAbove ? 'bottom-full mb-3 translate-y-1' : 'top-full mt-3 -translate-y-1'
+          }`}
+        >
+          <span className="block text-[12px] font-medium leading-tight text-[#F4F3EE]">
+            {icon.name}
+          </span>
+          <span className="mt-0.5 block font-mono text-[10.5px] leading-tight text-[#8E8E93]">
+            {isAmbient ? 'Click for Bare' : 'Click for Ambient'}
+          </span>
+        </span>
       </motion.div>
     </motion.div>
   );
@@ -263,28 +239,10 @@ export function HeroOrbitStage({
 }: HeroOrbitStageProps) {
   const reduceMotion = useReducedMotion() ?? false;
 
-  useEffect(() => {
-    if (!finePointer || reduceMotion) {
-      pointerX.set(0);
-      pointerY.set(0);
-    }
-  }, [finePointer, reduceMotion, pointerX, pointerY]);
-
-  function handleBounceEnter(bounce: ActiveHeroBounce) {
-    onActiveBounceChange?.(bounce);
-  }
-
-  function handleBounceLeave(_slug: string) {
-    onActiveBounceChange?.(null);
-  }
-
   return (
     <motion.div
-      className="pointer-events-none absolute inset-0 hidden lg:block"
-      style={{
-        y: reduceMotion ? 0 : scrollDriftY,
-        zIndex: Z_INDEX.elevated,
-      }}
+      className="pointer-events-none absolute inset-0 z-10 hidden lg:block"
+      style={{ y: reduceMotion ? 0 : scrollDriftY }}
     >
       <div className="relative mx-auto h-full max-w-[1400px]">
         {HERO_ORBIT_ICONS.map((item, index) => {
@@ -300,8 +258,8 @@ export function HeroOrbitStage({
               pointerY={pointerY}
               finePointer={finePointer}
               reduceMotion={reduceMotion}
-              onBounceEnter={handleBounceEnter}
-              onBounceLeave={handleBounceLeave}
+              onBounceEnter={(bounce) => onActiveBounceChange?.(bounce)}
+              onBounceLeave={() => onActiveBounceChange?.(null)}
             />
           );
         })}
@@ -382,54 +340,40 @@ function MobileArcTile({
   );
 }
 
+const MOBILE_ARC_LAYOUT = [
+  { sizeClass: 'h-[72px] w-[72px] sm:h-[82px] sm:w-[82px]', pixelSize: 82, sizesAttr: '(min-width: 640px) 82px, 72px', rotate: -8, offsetClass: 'translate-y-1.5' },
+  { sizeClass: 'h-[86px] w-[86px] sm:h-[96px] sm:w-[96px]', pixelSize: 96, sizesAttr: '(min-width: 640px) 96px, 86px', rotate: 0, offsetClass: 'z-10' },
+  { sizeClass: 'h-[72px] w-[72px] sm:h-[82px] sm:w-[82px]', pixelSize: 82, sizesAttr: '(min-width: 640px) 82px, 72px', rotate: 8, offsetClass: 'translate-y-1.5' },
+] as const;
+
 export function HeroMobileArc({
   onActiveBounceChange,
 }: {
   onActiveBounceChange?: (bounce: ActiveHeroBounce | null) => void;
 }) {
   const reduceMotion = useReducedMotion() ?? false;
-  const [leftSlug, centerSlug, rightSlug] = HERO_MOBILE_ARC;
-  const leftIcon = ICON_BY_SLUG[leftSlug];
-  const centerIcon = ICON_BY_SLUG[centerSlug];
-  const rightIcon = ICON_BY_SLUG[rightSlug];
-
-  if (!leftIcon || !centerIcon || !rightIcon) return null;
 
   return (
     <div className="mb-6 flex items-end justify-center gap-3.5 sm:mb-7 sm:gap-5 lg:hidden">
-      <MobileArcTile
-        icon={leftIcon}
-        index={0}
-        sizeClass="h-[72px] w-[72px] sm:h-[82px] sm:w-[82px]"
-        pixelSize={82}
-        sizesAttr="(min-width: 640px) 82px, 72px"
-        rotate={-8}
-        offsetClass="translate-y-1.5"
-        reduceMotion={reduceMotion}
-        onTapBounce={(b) => onActiveBounceChange?.(b)}
-      />
-      <MobileArcTile
-        icon={centerIcon}
-        index={1}
-        sizeClass="h-[86px] w-[86px] sm:h-[96px] sm:w-[96px]"
-        pixelSize={96}
-        sizesAttr="(min-width: 640px) 96px, 86px"
-        rotate={0}
-        offsetClass="z-10"
-        reduceMotion={reduceMotion}
-        onTapBounce={(b) => onActiveBounceChange?.(b)}
-      />
-      <MobileArcTile
-        icon={rightIcon}
-        index={2}
-        sizeClass="h-[72px] w-[72px] sm:h-[82px] sm:w-[82px]"
-        pixelSize={82}
-        sizesAttr="(min-width: 640px) 82px, 72px"
-        rotate={8}
-        offsetClass="translate-y-1.5"
-        reduceMotion={reduceMotion}
-        onTapBounce={(b) => onActiveBounceChange?.(b)}
-      />
+      {HERO_MOBILE_ARC.map((slug, index) => {
+        const icon = ICON_BY_SLUG[slug];
+        const slot = MOBILE_ARC_LAYOUT[index];
+        if (!icon || !slot) return null;
+        return (
+          <MobileArcTile
+            key={slug}
+            icon={icon}
+            index={index}
+            sizeClass={slot.sizeClass}
+            pixelSize={slot.pixelSize}
+            sizesAttr={slot.sizesAttr}
+            rotate={slot.rotate}
+            offsetClass={slot.offsetClass}
+            reduceMotion={reduceMotion}
+            onTapBounce={(b) => onActiveBounceChange?.(b)}
+          />
+        );
+      })}
     </div>
   );
 }

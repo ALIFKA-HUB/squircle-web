@@ -13,7 +13,6 @@ export interface BoardPanel {
 
 export interface PaletteSwatch {
   name: string;
-  role: string;
   hex: string;
 }
 
@@ -28,32 +27,32 @@ export interface BoardModeSpec {
 export const BOARD_MODES: BoardModeSpec[] = [
   {
     id: '2x2',
-    label: '2×2 Compact Board',
+    label: '2×2 compact board',
     ratio: '1:1',
     panels: '4 panels',
-    summary: 'Hero card, dark or tinted state, home-screen dock preview, and palette geometry callout.',
+    summary: 'Includes the hero card, a dark or tinted state, a home-screen dock preview, and a palette callout.',
   },
   {
     id: '2x3',
-    label: '2×3 Landscape Board',
+    label: '2×3 landscape board',
     ratio: '3:2',
     panels: '6 panels',
-    summary: 'Hero card plus matched light, dark, and tinted states alongside dock preview and palette callout.',
+    summary: 'Includes the hero card, matched light, dark, and tinted states, a dock preview, and a palette callout.',
   },
   {
     id: '3x3',
-    label: '3×3 Full Icon-System Board',
+    label: '3×3 full icon-system board',
     ratio: '4:3',
     panels: '9 panels',
-    summary: 'Complete studio presentation adding construction grid, 180/60/32px survival strip, ambient world, and badge UI.',
+    summary: 'Adds the construction grid, a 180, 60, and 32px scale strip, the extended background, and a notification pill.',
   },
 ];
 
 export const NORI_SWATCHES: PaletteSwatch[] = [
-  { name: 'Cream', role: 'Foundation', hex: '#FAF6EE' },
-  { name: 'Nori', role: 'Subject', hex: '#1E2421' },
-  { name: 'Blush', role: 'Accent', hex: '#F48B82' },
-  { name: 'Matcha', role: 'Ambient', hex: '#C9D8B6' },
+  { name: 'Cream', hex: '#FAF6EE' },
+  { name: 'Nori', hex: '#1E2421' },
+  { name: 'Blush', hex: '#F48B82' },
+  { name: 'Matcha', hex: '#C9D8B6' },
 ];
 
 // Measured directly from 01-nori-board-3x3.png (1448x1086 px) dark charcoal gutters.
@@ -82,73 +81,73 @@ export const BOARD_PANELS: BoardPanel[] = [
   {
     number: '01',
     shortLabel: 'Hero',
-    title: 'Hero Ambient Card',
+    title: 'Hero ambient card',
     description:
-      'Centered opaque squircle at roughly 48% canvas width floating over curved matcha-cream tonal bands.',
+      'The opaque squircle sits at about 48% canvas width over curved matcha-cream bands.',
     box: box(0, 0),
   },
   {
     number: '02',
     shortLabel: 'Grid',
-    title: 'Construction & Safe-Zone Grid',
+    title: 'Construction and safe-zone grid',
     description:
-      'Continuous curvature guides, center axes, and the 8 to 15% inner safety margin keeping facial features clear.',
+      'Continuous curvature guides, center axes, and an 8 to 15% safety margin keep facial features clear.',
     box: box(0, 1),
   },
   {
     number: '03',
     shortLabel: 'iOS Dock',
-    title: 'iOS Home Screen / Dock Context',
+    title: 'iOS home screen dock context',
     description:
-      'Real-world dock contrast check placed alongside subdued neutral neighboring squircles.',
+      'The icon sits beside muted neutral neighbors to check dock contrast.',
     box: box(0, 2),
   },
   {
     number: '04',
     shortLabel: 'Light/Dark',
-    title: 'Light & Dark States',
+    title: 'Light and dark states',
     description:
-      'Side-by-side cream and deep nori tiles preserving identical silhouette, proportions, and blush hook.',
+      'Cream and deep nori tiles keep the same silhouette, proportions, and blush mark.',
     box: box(1, 0),
   },
   {
     number: '05',
     shortLabel: 'Palette',
-    title: 'Color Swatch System',
+    title: 'Color swatch system',
     description:
-      'Four locked color roles mapping foundation, subject, accent, and ambient background hues.',
+      'Four locked hex values set the foundation, subject, accent, and background colors.',
     box: box(1, 1),
   },
   {
     number: '06',
     shortLabel: 'Tinted',
-    title: 'Tinted & Monochrome iOS State',
+    title: 'Tinted and monochrome iOS state',
     description:
-      'Value-locked monochrome adaptation confirming eyes, smile, and nori wrap stay distinct.',
+      'The monochrome iOS pass keeps the eyes, smile, and nori wrap distinct.',
     box: box(1, 2),
   },
   {
     number: '07',
     shortLabel: 'Scale Strip',
-    title: 'Multi-Scale Survival Strip',
+    title: 'Multi-scale survival strip',
     description:
-      'Direct 180px, 60px, and 32px comparison verifying silhouette clarity as micro-highlights drop away.',
+      'Side-by-side 180px, 60px, and 32px renders check silhouette legibility as small highlights drop out.',
     box: box(2, 0),
   },
   {
     number: '08',
     shortLabel: 'Ambience',
-    title: 'Extended Ambient World',
+    title: 'Extended ambient background',
     description:
-      'Cropped graphic background texture ready for store graphics, launch headers, or social cards.',
+      'The cropped graphic backdrop fits store banners, launch headers, and social cards.',
     box: box(2, 1),
   },
   {
     number: '09',
     shortLabel: 'Badge UI',
-    title: 'App-Row & Notification Detail',
+    title: 'App-row notification detail',
     description:
-      'Icon-native notification pill proving real UI integration without corporate deck filler.',
+      'An iOS notification pill places the icon inside app chrome.',
     box: box(2, 2),
   },
 ];

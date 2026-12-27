@@ -3,25 +3,10 @@ import { Check, Copy } from '@phosphor-icons/react';
 import { INSTALL_COMMAND } from '../lib/site';
 
 export async function copyTextSafely(text: string): Promise<boolean> {
+  if (!navigator.clipboard || !window.isSecureContext) return false;
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fallback below
-  }
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
+    await navigator.clipboard.writeText(text);
+    return true;
   } catch {
     return false;
   }

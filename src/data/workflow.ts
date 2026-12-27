@@ -92,7 +92,7 @@ export const WORKFLOW_SCENARIOS: WorkflowScenario[] = [
         detail: 'Zero shading, solid cream fill on a quiet sage field.',
       },
     ],
-    discoveryWhy: 'The nori wrap anchors the bottom mass so the silhouette reads cleanly even at 32px.',
+    discoveryWhy: 'The nori wrap anchors the base so the silhouette stays legible at 32px.',
     lockSummary: [
       { label: 'Spectrum', value: 'Playful Mascot / Soft Tactile Studio' },
       { label: 'Silhouette', value: '3 broad rounded forms, 8 to 15% safety margin' },
@@ -103,7 +103,7 @@ export const WORKFLOW_SCENARIOS: WorkflowScenario[] = [
       score: '92/100',
       revisions: '0 passes',
       status: 'Accepted',
-      note: 'Estimated multiscale check: silhouette holds cleanly at 32px with zero hardware drift.',
+      note: 'The silhouette holds at 32px with no hardware drift.',
     },
     upgradePrompt: 'Upgrade this hero card to a 3×3 Full Icon-System Board.',
     palette: [
@@ -156,7 +156,7 @@ export const WORKFLOW_SCENARIOS: WorkflowScenario[] = [
       score: '90/100',
       revisions: '0 passes',
       status: 'Accepted',
-      note: 'Estimated multiscale check: crisp optical overlap, zero smoky nebula fog.',
+      note: 'Optical overlap stays sharp with no smoky fog.',
     },
     upgradePrompt: 'Upgrade this hero card to a 2×3 Landscape Board.',
     palette: [
@@ -209,7 +209,7 @@ export const WORKFLOW_SCENARIOS: WorkflowScenario[] = [
       score: '91/100',
       revisions: '0 passes',
       status: 'Accepted',
-      note: 'Estimated multiscale check: strong luminance contrast at 32px, non-empty backdrop.',
+      note: 'Luminance contrast holds at 32px against the stepped backdrop.',
     },
     upgradePrompt: 'Upgrade this hero card to a 2×2 Compact Board.',
     palette: [
@@ -222,11 +222,11 @@ export const WORKFLOW_SCENARIOS: WorkflowScenario[] = [
 ];
 
 export const RUBRIC_ROWS = [
-  { label: 'Silhouette and recognition', weight: 30, scales: '4 / 6 / 8 / 12' },
-  { label: 'Signature hook and originality', weight: 20, scales: '6 / 5 / 5 / 4' },
-  { label: 'Color and tonal separation', weight: 20, scales: '4 / 4 / 5 / 7' },
-  { label: 'Studio surface and lighting restraint', weight: 15, scales: '8 / 4 / 2 / 1' },
-  { label: 'Composition and graphic backdrop', weight: 15, scales: '8 / 4 / 2 / 1' },
+  { label: 'Silhouette and recognition', weight: 30 },
+  { label: 'Signature hook and originality', weight: 20 },
+  { label: 'Color and tonal separation', weight: 20 },
+  { label: 'Studio finish and lighting restraint', weight: 15 },
+  { label: 'Composition and graphic backdrop', weight: 15 },
 ];
 
 export const REVISION_TRACE: RevisionTraceRow[] = [
@@ -237,7 +237,7 @@ export const REVISION_TRACE: RevisionTraceRow[] = [
 export const HARD_GATES_ACCEPTED = [
   'Soft Tactile Studio or requested Flat 2D',
   '32px silhouette survival with zero stray text',
-  'Reference dial (30 / 50 / 70 / 85%) with 3+ structural diffs',
+  'Reference dial at 30, 50, 70, or 85% with at least three structural differences',
 ] as const;
 
 export const HARD_GATES_BANNED = [
@@ -248,13 +248,13 @@ export const HARD_GATES_BANNED = [
 ] as const;
 
 export const BENTO_DISCOVERY_POINTS = [
-  'Reads README.md, manifests, and theme tokens silently',
+  'Reads README.md, manifests, and theme tokens before asking',
   'Asks at most 5 focused A / B / C discovery branches',
   'Supports Fast-Track or Surprise Me when brief is clear',
-  'Skips discovery entirely on Hero-to-Board upgrades',
+  'Skips discovery on Hero-to-Board upgrades',
 ];
 
-// All 20 showcase icons are Soft Tactile Studio; Pure Flat 2D Graphic is an explicit discovery option.
+// All 20 icons on this site use Soft Tactile Studio; Pure Flat 2D Graphic is an option during discovery.
 export const BENTO_SPECTRUM_TRIO: BentoSpectrumSample[] = [
   { slug: '07-kibo', label: 'Kibo', spectrum: 'Mascot' },
   { slug: '10-vela', label: 'Vela', spectrum: 'Optical' },
@@ -262,4 +262,4 @@ export const BENTO_SPECTRUM_TRIO: BentoSpectrumSample[] = [
 ];
 
 export const BENTO_FLAT_NOTE =
-  'All 20 icons on this site use the default Soft Tactile Studio finish. Pure Flat 2D Graphic is offered explicitly during Branch 3 discovery or upfront by request.';
+  'All 20 icons on this site use the default Soft Tactile Studio finish. Pick Pure Flat 2D Graphic in Branch 3 discovery, or request it in your first prompt.';

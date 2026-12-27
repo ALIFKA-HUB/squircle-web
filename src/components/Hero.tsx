@@ -3,23 +3,13 @@ import type { PointerEvent } from 'react';
 import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { ArrowDown, ArrowUpRight } from '@phosphor-icons/react';
 import { GITHUB_REPO_URL } from '../lib/site';
-import { Z_INDEX } from '../lib/z-index';
 import { CopyCommandBar } from './CopyCommandBar';
 import { HeroMobileArc, HeroOrbitStage, type ActiveHeroBounce } from './HeroOrbitStage';
-
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
 
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const zeroMotion = useMotionValue(0);
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [finePointer, setFinePointer] = useState(false);
   const [activeBounce, setActiveBounce] = useState<ActiveHeroBounce | null>(null);
@@ -28,8 +18,7 @@ export function Hero() {
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const rawScrollDriftY = useTransform(scrollYProgress, [0, 1], [0, -32]);
-  const scrollDriftY = shouldReduceMotion ? zeroMotion : rawScrollDriftY;
+  const scrollDriftY = useTransform(scrollYProgress, [0, 1], [0, -32]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -82,8 +71,7 @@ export function Hero() {
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-        style={{ zIndex: Z_INDEX.base }}
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
         {/* Nori matcha (top-left) */}
         <div className="hero-aurora-orb hero-aurora-a absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full sm:h-[520px] sm:w-[520px]" />
@@ -100,7 +88,7 @@ export function Hero() {
           style={{
             opacity: activeBounce ? 1 : 0,
             background: activeBounce
-              ? `radial-gradient(ellipse 46% 58% at ${bounceOrigin}, ${hexToRgba(activeBounce.color, 0.24)} 0%, ${hexToRgba(activeBounce.color, 0.08)} 42%, transparent 72%)`
+              ? `radial-gradient(ellipse 46% 58% at ${bounceOrigin}, color-mix(in srgb, ${activeBounce.color} 24%, transparent) 0%, color-mix(in srgb, ${activeBounce.color} 8%, transparent) 42%, transparent 72%)`
               : undefined,
           }}
         />
@@ -115,8 +103,7 @@ export function Hero() {
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={shouldReduceMotion ? { duration: 0.01 } : { duration: 0.9, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] overflow-hidden"
-        style={{ zIndex: Z_INDEX.base }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[62%] overflow-hidden"
       >
         <div className="relative mx-auto h-px w-full max-w-5xl overflow-hidden bg-gradient-to-r from-transparent via-[#F4F3EE]/[0.16] to-transparent">
           <span className="hero-horizon-runner absolute inset-y-0 left-0 w-44" />
@@ -141,10 +128,7 @@ export function Hero() {
       />
 
       {/* Protected center corridor: max 4 text/action elements with crisp staggered opening choreography */}
-      <div
-        className="relative mx-auto w-full max-w-[620px] px-4 text-center sm:px-6"
-        style={{ zIndex: Z_INDEX.elevated }}
-      >
+      <div className="relative z-10 mx-auto w-full max-w-[620px] px-4 text-center sm:px-6">
         <HeroMobileArc onActiveBounceChange={setActiveBounce} />
 
         <h1 className="text-[2.25rem] font-semibold leading-[1.04] tracking-[-0.038em] sm:text-[clamp(2.75rem,4.8vw,4rem)]">
