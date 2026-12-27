@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>squircle - Studio app icons from one agent skill</title>
+    <meta
+      name="description"
+      content="Open-source Agent Skill that reads your repo, runs a short visual interview, and generates Soft Tactile Studio app icons plus full 3×3 icon-system boards."
+    />
+    <meta name="theme-color" content="#0B0B0D" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Preload initial Hero trio bare squircles for instant LCP -->
+    <link rel="preload" as="image" type="image/avif" href="/assets/bare/01-nori-512.avif" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" href="/assets/bare/09-lumen-360.avif" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" href="/assets/bare/15-pulse-360.avif" fetchpriority="high" />
+
+    <!-- OpenGraph (update og:url and og:image origin after Vercel deployment) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="squircle - Studio app icons from one agent skill" />
+    <meta
+      property="og:description"
+      content="Generate Soft Tactile Studio raster app icons, run 32px multiscale critique, and upgrade straight into 3×3 icon-system boards."
+    />
+    <meta property="og:url" content="https://squircle-web.vercel.app" />
+    <meta property="og:image" content="https://squircle-web.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="squircle - Studio app icons from one agent skill" />
+    <meta
+      name="twitter:description"
+      content="Open-source Agent Skill for Soft Tactile Studio app icons and 3×3 icon-system boards."
+    />
+    <meta name="twitter:image" content="https://squircle-web.vercel.app/og-image.png" />
+  </head>
+  <body class="bg-[#0B0B0D] text-[#F4F3EE] antialiased selection:bg-[#D9F99D]/25 selection:text-[#F4F3EE]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

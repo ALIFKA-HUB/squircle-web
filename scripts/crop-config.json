@@ -1,0 +1,13 @@
+{
+  "superellipseExponent": 4.6,
+  "default": { "left": 258, "top": 258, "size": 508 },
+  "overrides": {
+    "02-milo": { "left": 268, "top": 269, "size": 488 },
+    "04-bloop": { "left": 209, "top": 209, "size": 606 },
+    "05-crumb": { "left": 304, "top": 302, "size": 418 },
+    "06-pip": { "left": 268, "top": 268, "size": 488 },
+    "07-kibo": { "left": 239, "top": 240, "size": 546 },
+    "08-soot": { "left": 208, "top": 208, "size": 608 },
+    "14-echo": { "left": 258, "top": 258, "size": 508 }
+  }
+}
